@@ -37,21 +37,24 @@ const parseCSV = (csv: string): AcademyExercise[] => {
   const headers = rows[0].map(h => h.trim().toLowerCase());
   const idxName = headers.findIndex(h => h.includes('nome') || h.includes('exercicio'));
   const idxSets = headers.findIndex(h => h.includes('serie'));
-  const idxReps = headers.findIndex(h => h.includes('repeticao') || h.includes('rep '));
+  const idxReps = headers.findIndex(h => h.includes('repeticao') || h.includes('rep'));
   const idxWeight = headers.findIndex(h => h.includes('carga') || h.includes('peso'));
   
   if (idxName < 0) return [];
   
   for (let i = 1; i < rows.length; i++) {
     const row = rows[i];
-    if (!row[idxName]?.trim()) continue;
+    const rawName = row[idxName]?.trim();
+    if (!rawName) continue;
+    const rawWeight = idxWeight >= 0 ? row[idxWeight]?.trim() : '';
+    const parsedWeight = rawWeight ? parseFloat(rawWeight.replace(',', '.')) : NaN;
     exercises.push({
-      id: `csv_${row[idxName].trim().toLowerCase().replace(/\s+/g, '_')}`,
-      name: row[idxName].trim(),
-      sets: idxSets >= 0 ? parseInt(row[idxSets]) || null : null,
-      reps: idxReps >= 0 ? parseInt(row[idxReps]) || null : null,
-      weight: idxWeight >= 0 ? parseFloat(row[idxWeight].replace(',', '.')) || null : null,
-      sourceId: row[idxName].trim().toLowerCase(),
+      id: `csv_${rawName.toLowerCase().replace(/\s+/g, '_')}`,
+      name: rawName,
+      sets: idxSets >= 0 ? (parseInt(row[idxSets], 10) || null) : null,
+      reps: idxReps >= 0 ? (parseInt(row[idxReps], 10) || null) : null,
+      weight: Number.isFinite(parsedWeight) ? parsedWeight : null,
+      sourceId: rawName.toLowerCase(),
     });
   }
   return exercises;
@@ -98,21 +101,22 @@ export const mergeFicha = (
   const newIds = new Set<string>();
   
   for (const ex of newFicha) {
-    newIds.add(ex.sourceId || ex.id);
-    const existing = existingMap.get(ex.sourceId || ex.id);
+    const key = ex.sourceId || ex.id;
+    newIds.add(key);
+    const current = existingMap.get(key);
     
-    if (existing && !existing.isUserOwned) {
+    if (current && !current.isUserOwned) {
       result.push({
-        ...existing,
+        ...current,
         name: ex.name,
         sets: ex.sets,
         reps: ex.reps,
         weight: ex.weight,
-        muscleGroup: ex.muscleGroup || existing.muscleGroup,
+        muscleGroup: ex.muscleGroup || current.muscleGroup,
         lastSynced: new Date().toISOString(),
-        userWeight: existing.userWeight, // ✅ Preserva carga do usuário
+        userWeight: current.userWeight, // Preserva carga do usuário
       });
-    } else if (!existing) {
+    } else if (!current) {
       result.push({
         ...ex,
         userWeight: ex.weight,
