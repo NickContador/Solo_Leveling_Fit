@@ -1,12 +1,14 @@
 # Ascend Fit
 
-Uma experiência fitness gamificada, inspirada na intensidade visual de animes de progressão de poder. O protótipo apresenta uma central de evolução pessoal para web, celular e tablet, com missões, XP, sequências e treinos por objetivo.
+Aplicação fitness gamificada (web/mobile/tablet) com progressão local: missões, XP, níveis, sequência e conquistas. MVP local-first (dados salvos no dispositivo, com backup JSON).
 
-## Prompt de produto
-
-> Crie um aplicativo multiplataforma de exercícios físicos para academia, web e dispositivos móveis/tablets, chamado **Ascend Fit**. A experiência deve transformar a rotina de treino em uma jornada de evolução: cada usuário é um “caçador” que recebe missões diárias, ganha XP ao concluir treinos, sobe de nível, mantém sequências e desbloqueia novos desafios. Use uma interface escura, premium e energética, com detalhes em violeta elétrico e ciano, painéis translúcidos, tipografia forte e microinterações sutis. Evite usar personagens, nomes, símbolos ou ativos protegidos de franquias existentes; capture apenas a sensação original de evolução, disciplina e conquista.
->
-> O produto precisa oferecer plano de treino personalizado por IA, treinos rápidos e dinâmicos, biblioteca de exercícios com instruções, análise de evolução, metas e avaliações, treinos especiais e sincronização com wearables. Estruture as telas para funcionar bem em desktop, mobile, tablet e displays compactos de casa inteligente. A tela inicial deve destacar: nível atual, XP, sequência, rank, missão principal do dia, recompensa em XP, indicadores de duração/calorias/exercícios e uma seleção de treinos. Inclua CTAs claros para iniciar uma missão, acompanhar o progresso e descobrir a biblioteca. Priorize acessibilidade, linguagem em português do Brasil, leitura rápida e componentes responsivos.
+## O que está implementado
+- **Landing + painel real** integrados ao estado do caçador (nível, XP, rank, sequência, missões, conquistas).
+- **Gamificação persistida** em `localStorage` (`ascend-fit-gamification`) com reset diário/semanal automático.
+- **Sincronização de ficha** (parser texto/CSV/JSON) e ação de concluir missão de sync.
+- **Backup/restore JSON** (exportar/importar progresso).
+- **PWA** (instalável, atualização automática via service worker) + `vercel.json`.
+- **Backend mínimo** (FastAPI) apenas para health/configuração futura.
 
 ## Executar localmente
 
@@ -14,20 +16,22 @@ Uma experiência fitness gamificada, inspirada na intensidade visual de animes d
 
 ```bash
 cd frontend
-bun install
-bun run dev
+npm install
+npm run dev
 ```
 
 Acesse http://localhost:5173.
 
-Para gerar build de produção:
+Build/preview:
 
 ```bash
 cd frontend
-bun run build
+npm run typecheck
+npm run build
+npm run preview
 ```
 
-### Backend (FastAPI)
+### Backend (FastAPI, opcional)
 
 ```bash
 cd backend
@@ -37,31 +41,33 @@ pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-A API sobe em http://localhost:8000 (`/health` para verificação).
+API: http://localhost:8000 (`/health`).
 
 ## Estrutura
 
-```
+```text
 Solo_Leveling_Fit/
-├── frontend/                ← React + Vite (landing + módulos de gamificação)
+├── frontend/
+│   ├── public/              # favicon/PWA assets
 │   ├── src/
-│   │   ├── main.jsx         ← App (landing)
+│   │   ├── main.tsx         # App integrada (UI + store + sync + backup)
 │   │   ├── styles.css
-│   │   ├── gamification/    ← XP, níveis, ranks, missões (Zustand + persist)
-│   │   ├── academy_sync/    ← Parser da ficha da academia (texto/CSV/JSON)
-│   │   └── components/      ← HunterPanel, MissionCard
+│   │   ├── components/      # HunterPanel, MissionCard
+│   │   ├── gamification/    # store Zustand (persist), tipos, ranks/XP
+│   │   └── academy_sync/    # parser/merge de ficha (texto/CSV/JSON)
 │   ├── index.html
-│   └── package.json
-├── backend/                 ← FastAPI (base mínima)
-│   ├── main.py
-│   ├── database.py
-│   └── requirements.txt
-├── docs/                    ← Notas de integração
-└── README.md
+│   ├── vite.config.ts       # Vite + PWA (autoUpdate)
+│   └── vercel.json          # SPA rewrite + headers no-cache para SW/HTML
+├── backend/                 # FastAPI mínimo
+└── docs/integracao.md
 ```
 
-## Módulos
+## Dados e privacidade
+- O progresso fica no navegador/dispositivo (localStorage). **Não há conta/login neste MVP**.
+- Use **Exportar backup** para guardar/restaurar seu progresso.
+- Atualizações do PWA não apagam o localStorage; limpar dados do site/apagar o navegador pode apagar o progresso local.
 
-- **Gamificação (`frontend/src/gamification/`)**: estado do caçador (nível, XP, atributos), missões diárias/semanais, conquistas e persistência local.
-- **Sincronização de ficha (`frontend/src/academy_sync/`)**: parser de ficha em texto/CSV/JSON e merge preservando cargas definidas pelo usuário.
-- **Componentes (`frontend/src/components/`)**: painéis de perfil do caçador e cards de missão prontos para integração na UI.
+## Deploy (Vercel)
+- Importe o repositório no Vercel com **Root Directory = `frontend`**.
+- Build command: `npm run build` — Output: `dist`.
+- O `vercel.json` já inclui rewrite de SPA e no-cache para `sw.js`/`index.html`.

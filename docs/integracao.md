@@ -1,23 +1,31 @@
 # Notas de integração
 
-Este repositório contém dois blocos reutilizáveis no frontend:
+## Gamificação (`frontend/src/gamification/`)
+Store Zustand com persistência local (`ascend-fit-gamification`) para:
+- stats (nível, XP, atributos, treinos, streak/bestStreak)
+- missões diárias/semanais (com reset automático por dia/semana)
+- conquistas
+- eventos (feedback de XP/level-up/missão/conquista)
 
-- `frontend/src/gamification/`: store Zustand com persistência local (`ascend-fit-gamification`) para nível, XP, atributos, missões e conquistas.
-- `frontend/src/academy_sync/`: parser de ficha (texto/CSV/JSON) e merge que preserva cargas ajustadas pelo usuário.
-
-## Como usar o store
-
+Uso:
 ```ts
 import { useGamificationStore } from './gamification/store';
 
-const { stats, missions, completeWorkout, completeSet, recordPersonalRecord } = useGamificationStore();
+const {
+  stats, missions, achievements, events,
+  completeWorkout, completeSet, recordPersonalRecord, completeSyncMission,
+  checkResets, dismissEvent, exportState, importState,
+} = useGamificationStore();
 ```
 
-## Como importar ficha da academia
-
+## Sincronização de ficha (`frontend/src/academy_sync/`)
 ```ts
 import { parseFicha, mergeFicha } from './academy_sync/parser';
 
-const novos = parseFicha(conteudo, 'text'); // 'text' | 'csv' | 'json'
+const novos = parseFicha(conteudo, 'text'); // 'text' | 'csv' | 'json' | 'befit'
 const sincronizados = mergeFicha(existentes, novos);
 ```
+Regras: itens sincronizados atualizam nome/séries/reps/peso da ficha mas preservam `userWeight`; itens do usuário (`isUserOwned`) são mantidos.
+
+## Backup
+- Exportação/importação JSON disponível na UI (e via `exportState()` / `importState()` no store).
