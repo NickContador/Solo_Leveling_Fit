@@ -8,6 +8,9 @@ export interface HunterStats {
   discipline: number;
   vitality: number;
   totalWorkouts: number;
+  streak: number;
+  bestStreak: number;
+  lastWorkoutDate: string | null;
 }
 
 export type Rank = 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
@@ -39,4 +42,11 @@ export interface Achievement {
   unlocked: boolean;
   unlockedAt?: string;
   condition: (stats: HunterStats) => boolean;
+}
+
+export interface GameEvent {
+  id: string;
+  type: 'xp' | 'level' | 'mission' | 'achievement' | 'info';
+  message: string;
+  createdAt: string;
 }

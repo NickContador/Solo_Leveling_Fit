@@ -22,4 +22,5 @@ export const calculateXP = {
   personalRecord: 100,
   streakDay: 20,
   fullWeek: 200,
+  sync: 10,
 };

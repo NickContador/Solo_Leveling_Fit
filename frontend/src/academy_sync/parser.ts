@@ -4,7 +4,8 @@ export const parseFicha = (content: string, format: ParseFormat = 'text'): Acade
   switch (format) {
     case 'text': return parseText(content);
     case 'csv': return parseCSV(content);
-    case 'json': return parseJSON(content);
+    case 'json':
+    case 'befit': return parseJSON(content);
     default: return parseText(content);
   }
 };
@@ -126,12 +127,9 @@ export const mergeFicha = (
     }
   }
   
-  // Mantém exercícios próprios do usuário
+  // Mantém exercícios próprios do usuário (e não remove os do usuário ao sincronizar)
   for (const ex of existing) {
-    if (ex.isUserOwned || !newIds.has(ex.sourceId || ex.id)) {
-      if (!newIds.has(ex.sourceId || ex.id) && !ex.isUserOwned) continue;
-      if (ex.isUserOwned) result.push(ex);
-    }
+    if (ex.isUserOwned) result.push(ex);
   }
   
   return result;
