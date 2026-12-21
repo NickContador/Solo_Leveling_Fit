@@ -10,12 +10,12 @@ Uma experiência fitness gamificada, inspirada na intensidade visual de animes d
 
 ## Executar localmente
 
-O frontend fica em `frontend/` (React + Vite):
+### Frontend (React + Vite)
 
 ```bash
 cd frontend
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 Acesse http://localhost:5173.
@@ -24,23 +24,44 @@ Para gerar build de produção:
 
 ```bash
 cd frontend
-npm run build
+bun run build
 ```
 
-### Estrutura
+### Backend (FastAPI)
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+
+A API sobe em http://localhost:8000 (`/health` para verificação).
+
+## Estrutura
 
 ```
 Solo_Leveling_Fit/
-├── frontend/                ← React + Vite
+├── frontend/                ← React + Vite (landing + módulos de gamificação)
 │   ├── src/
 │   │   ├── main.jsx         ← App (landing)
 │   │   ├── styles.css
-│   │   ├── gamification/    ← XP, Níveis, Ranks, Missões (Zustand)
+│   │   ├── gamification/    ← XP, níveis, ranks, missões (Zustand + persist)
 │   │   ├── academy_sync/    ← Parser da ficha da academia (texto/CSV/JSON)
 │   │   └── components/      ← HunterPanel, MissionCard
 │   ├── index.html
 │   └── package.json
-├── backend/                 ← FastAPI (SQLAlchemy)
+├── backend/                 ← FastAPI (base mínima)
+│   ├── main.py
+│   ├── database.py
+│   └── requirements.txt
 ├── docs/                    ← Notas de integração
 └── README.md
 ```
+
+## Módulos
+
+- **Gamificação (`frontend/src/gamification/`)**: estado do caçador (nível, XP, atributos), missões diárias/semanais, conquistas e persistência local.
+- **Sincronização de ficha (`frontend/src/academy_sync/`)**: parser de ficha em texto/CSV/JSON e merge preservando cargas definidas pelo usuário.
+- **Componentes (`frontend/src/components/`)**: painéis de perfil do caçador e cards de missão prontos para integração na UI.
