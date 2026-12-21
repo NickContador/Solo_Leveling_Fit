@@ -1,6 +1,7 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import type { HunterStats, Mission, Achievement } from './types';
-import { getRankForLevel, xpForNextLevel, calculateXP } from './constants';
+import { xpForNextLevel, calculateXP } from './constants';
 
 interface GamificationState {
   stats: HunterStats;
@@ -9,6 +10,8 @@ interface GamificationState {
   lastMissionReset: string | null;
   addXP: (amount: number, attribute?: keyof HunterStats) => void;
   completeWorkout: () => void;
+  completeSet: () => void;
+  recordPersonalRecord: () => void;
   checkAchievements: () => void;
   resetDailyMissions: () => void;
   resetWeeklyMissions: () => void;
@@ -46,72 +49,155 @@ const initialAchievements: Achievement[] = [
   { id: 'level80', title: 'Lenda', description: 'Alcance o Rank S', icon: '🌟', unlocked: false, condition: s => s.level >= 80 },
 ];
 
-export const useGamificationStore = create<GamificationState>((set, get) => ({
-  stats: initialStats,
-  missions: [...initialDailyMissions, ...initialWeeklyMissions],
-  achievements: initialAchievements,
-  lastMissionReset: null,
+function applyXP(stats: HunterStats, amount: number, attribute?: keyof HunterStats): HunterStats {
+  let newXP = stats.xp + amount;
+  let newLevel = stats.level;
 
-  addXP: (amount, attribute) => set(state => {
-    let newXP = state.stats.xp + amount;
-    let newLevel = state.stats.level;
-    let carryOver = 0;
+  while (newXP >= xpForNextLevel(newLevel)) {
+    newXP -= xpForNextLevel(newLevel);
+    newLevel++;
+  }
 
-    while (newXP >= xpForNextLevel(newLevel)) {
-      carryOver = newXP - xpForNextLevel(newLevel);
-      newLevel++;
-      newXP = carryOver;
-    }
+  const attrUpdate = attribute && typeof stats[attribute] === 'number'
+    ? { [attribute]: (stats[attribute] as number) + 1 }
+    : {};
 
-    const attrUpdate = attribute ? { [attribute]: state.stats[attribute] + 1 } : {};
+  return {
+    ...stats,
+    xp: newXP,
+    level: newLevel,
+    totalXP: stats.totalXP + amount,
+    ...attrUpdate,
+  };
+}
 
+function unlockAchievements(achievements: Achievement[], stats: HunterStats): Achievement[] {
+  const now = new Date().toISOString();
+  return achievements.map(a => {
+    const earned = a.condition(stats);
     return {
-      stats: {
-        ...state.stats,
-        xp: newLevel !== state.stats.level ? carryOver : newXP,
-        level: newLevel,
-        totalXP: state.stats.totalXP + amount,
-        ...attrUpdate,
-      },
-    };
-  }),
-
-  completeWorkout: () => {
-    const { addXP, checkAchievements } = get();
-    set(state => ({
-      stats: { ...state.stats, totalWorkouts: state.stats.totalWorkouts + 1 },
-      missions: state.missions.map(m => {
-        if (m.completed) return m;
-        const newProgress = Math.min(m.progress + 1, m.target);
-        const completed = newProgress >= m.target;
-        if (completed && !m.completed) addXP(m.rewardXP);
-        return { ...m, progress: newProgress, completed };
-      }),
-    }));
-    addXP(calculateXP.workout, 'discipline');
-    checkAchievements();
-  },
-
-  checkAchievements: () => set(state => ({
-    achievements: state.achievements.map(a => ({
       ...a,
-      unlocked: a.unlocked || a.condition(state.stats),
-      unlockedAt: a.unlocked || a.condition(state.stats) ? new Date().toISOString() : a.unlockedAt,
-    })),
-  })),
+      unlocked: a.unlocked || earned,
+      unlockedAt: a.unlockedAt ?? (earned ? now : undefined),
+    };
+  });
+}
 
-  resetDailyMissions: () => set(state => ({
-    missions: [
-      ...initialDailyMissions.map(m => ({ ...m, progress: 0, completed: false })),
-      ...state.missions.filter(m => m.type === 'weekly'),
-    ],
-    lastMissionReset: new Date().toISOString(),
-  })),
+function progressMission(mission: Mission, amount = 1): { mission: Mission; reward: number } {
+  if (mission.completed) return { mission, reward: 0 };
+  const newProgress = Math.min(mission.progress + amount, mission.target);
+  const completed = newProgress >= mission.target;
+  return {
+    mission: { ...mission, progress: newProgress, completed },
+    reward: completed ? mission.rewardXP : 0,
+  };
+}
 
-  resetWeeklyMissions: () => set(state => ({
-    missions: [
-      ...state.missions.filter(m => m.type === 'daily'),
-      ...initialWeeklyMissions.map(m => ({ ...m, progress: 0, completed: false })),
-    ],
-  })),
-}));
+export const useGamificationStore = create<GamificationState>()(
+  persist(
+    (set, get) => ({
+      stats: initialStats,
+      missions: [...initialDailyMissions, ...initialWeeklyMissions],
+      achievements: initialAchievements,
+      lastMissionReset: null,
+
+      addXP: (amount, attribute) => set(state => {
+        const stats = applyXP(state.stats, amount, attribute);
+        return { stats, achievements: unlockAchievements(state.achievements, stats) };
+      }),
+
+      completeWorkout: () => set(state => {
+        let stats = { ...state.stats, totalWorkouts: state.stats.totalWorkouts + 1 };
+        let totalReward = calculateXP.workout;
+        const missions = state.missions.map(m => {
+          if (m.id === 'workout_1' || m.id === 'week_5') {
+            const { mission, reward } = progressMission(m, 1);
+            totalReward += reward;
+            return mission;
+          }
+          return m;
+        });
+        stats = applyXP(stats, totalReward, 'discipline');
+        return { stats, missions, achievements: unlockAchievements(state.achievements, stats) };
+      }),
+
+      completeSet: () => set(state => {
+        let stats = applyXP(state.stats, calculateXP.setCompleted);
+        let totalReward = 0;
+        const missions = state.missions.map(m => {
+          if (m.id === 'sets_5') {
+            const { mission, reward } = progressMission(m, 1);
+            totalReward += reward;
+            return mission;
+          }
+          return m;
+        });
+        if (totalReward > 0) stats = applyXP(stats, totalReward);
+        return { stats, missions, achievements: unlockAchievements(state.achievements, stats) };
+      }),
+
+      recordPersonalRecord: () => set(state => {
+        let stats = applyXP(state.stats, calculateXP.personalRecord, 'strength');
+        let totalReward = 0;
+        const missions = state.missions.map(m => {
+          if (m.id === 'pr_1') {
+            const { mission, reward } = progressMission(m, 1);
+            totalReward += reward;
+            return mission;
+          }
+          return m;
+        });
+        if (totalReward > 0) stats = applyXP(stats, totalReward);
+        return { stats, missions, achievements: unlockAchievements(state.achievements, stats) };
+      }),
+
+      checkAchievements: () => set(state => ({
+        achievements: unlockAchievements(state.achievements, state.stats),
+      })),
+
+      resetDailyMissions: () => set(state => ({
+        missions: [
+          ...initialDailyMissions.map(m => ({ ...m, progress: 0, completed: false })),
+          ...state.missions.filter(m => m.type === 'weekly'),
+        ],
+        lastMissionReset: new Date().toISOString(),
+      })),
+
+      resetWeeklyMissions: () => set(state => ({
+        missions: [
+          ...state.missions.filter(m => m.type === 'daily'),
+          ...initialWeeklyMissions.map(m => ({ ...m, progress: 0, completed: false })),
+        ],
+      })),
+    }),
+    {
+      name: 'ascend-fit-gamification',
+      version: 1,
+      partialize: (state) => ({
+        stats: state.stats,
+        missions: state.missions.map(({ id, progress, completed }) => ({ id, progress, completed })),
+        achievements: state.achievements.map(({ id, unlocked, unlockedAt }) => ({ id, unlocked, unlockedAt })),
+        lastMissionReset: state.lastMissionReset,
+      }),
+      merge: (persisted, current) => {
+        const p = persisted as Partial<GamificationState> | undefined;
+        if (!p) return current;
+        const missions = current.missions.map(m => {
+          const saved = (p.missions as any[] | undefined)?.find((x: any) => x.id === m.id);
+          return saved ? { ...m, progress: saved.progress ?? m.progress, completed: saved.completed ?? m.completed } : m;
+        });
+        const achievements = current.achievements.map(a => {
+          const saved = (p.achievements as any[] | undefined)?.find((x: any) => x.id === a.id);
+          return saved ? { ...a, unlocked: saved.unlocked ?? a.unlocked, unlockedAt: saved.unlockedAt ?? a.unlockedAt } : a;
+        });
+        return {
+          ...current,
+          ...p,
+          missions,
+          achievements,
+          stats: { ...current.stats, ...(p.stats ?? {}) },
+        };
+      },
+    }
+  )
+);
