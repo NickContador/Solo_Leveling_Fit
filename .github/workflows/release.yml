@@ -1,0 +1,67 @@
+name: Release e download direto
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag da release (ex.: v0.2.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: frontend
+        run: npm ci
+
+      - name: Testes, tipos e build
+        working-directory: frontend
+        run: |
+          npm test
+          npm run typecheck
+          npm run build
+
+      - name: Empacotar app pronto para baixar
+        working-directory: frontend
+        run: zip -r ../ascend-fit-web.zip dist
+
+      - name: Publicar release com o zip do app
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Ascend Fit ${{ inputs.tag || github.ref_name }}
+          files: ascend-fit-web.zip
+          generate_release_notes: true
+          body: |
+            ## Ascend Fit ${{ inputs.tag || github.ref_name }}
+
+            Aplicativo fitness gratuito, open source (MIT) e local-first.
+
+            ### Baixar e usar
+            1. Baixe o arquivo `ascend-fit-web.zip` abaixo.
+            2. Descompacte o arquivo.
+            3. Publique a pasta `dist` em qualquer hospedagem estática (Vercel, Netlify, Cloudflare Pages, GitHub Pages) ou rode localmente:
+               ```bash
+               cd dist
+               python3 -m http.server 8080
+               ```
+               e abra `http://localhost:8080`.
+
+            Também é possível usar direto no navegador (PWA instalável, com atualização automática):
+            https://nickcontador.github.io/Solo_Leveling_Fit/
+
+            Seus dados ficam no `localStorage` do aparelho (com backup JSON exportável/importável) e as atualizações não apagam o progresso.

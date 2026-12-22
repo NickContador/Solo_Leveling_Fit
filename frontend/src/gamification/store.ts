@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import type { HunterStats, Mission, Achievement, GameEvent } from './types';
 import { xpForNextLevel, calculateXP, getRankForLevel } from './constants';
 import { CURRENT_GUEST_KEY, getUserStorageKey, migrateGuestToUid, migrateLegacyStorage } from './storageKey';
+import { setFitnessAuthScope } from '../fitness/store';
 
 interface GamificationState {
   stats: HunterStats;
@@ -353,4 +354,5 @@ export async function setAuthScope(uid?: string | null) {
   } catch {
     // noop
   }
+  try { await setFitnessAuthScope(nextUid); } catch { /* noop */ }
 }

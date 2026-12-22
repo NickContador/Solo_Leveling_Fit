@@ -1,18 +1,60 @@
 # Ascend Fit
 
-Aplicação fitness gamificada (web/mobile/tablet) com progressão local: missões, XP, níveis, sequência e conquistas. MVP local-first (dados salvos no dispositivo, com backup JSON).
+Aplicação fitness gamificada (web, mobile e tablet) **100% gratuita, sem anúncios e open source (MIT)**. Une treino guiado de verdade a missões, XP, níveis, sequência e conquistas — com dados salvos no próprio aparelho (local-first).
+
+## Usar / baixar
+
+- **App online (PWA instalável, atualização automática):** https://nickcontador.github.io/Solo_Leveling_Fit/
+- **Download direto (zip pronto):** https://github.com/NickContador/Solo_Leveling_Fit/releases/latest
+- **Código-fonte:** https://github.com/NickContador/Solo_Leveling_Fit
+
+O app online pode ser instalado no celular/desktop pelo navegador (Adicionar à tela inicial / Instalar app). Atualizações são aplicadas automaticamente pelo service worker **sem apagar os dados salvos**.
+
+Para usar o zip offline: baixe `ascend-fit-web.zip`, descompacte e publique a pasta `dist` em qualquer hospedagem estática ou rode localmente:
+
+```bash
+cd dist
+python3 -m http.server 8080
+# abra http://localhost:8080
+```
+
+## Gratuito e open source
+- **Licença MIT** (veja [`LICENSE`](./LICENSE)): use, estude, modifique e distribua mantendo o crédito.
+- **Sem paywall, assinatura, login obrigatório ou anúncios** — todos os recursos estão liberados.
+- **Local-first:** funciona offline e sem backend; os dados ficam no `localStorage` do dispositivo, com backup JSON exportável/importável.
+- Qualquer hospedagem estática gratuita serve (GitHub Pages, Vercel, Netlify, Cloudflare Pages).
 
 ## O que está implementado
-- **Landing + painel real** integrados ao estado do caçador (nível, XP, rank, sequência, missões, conquistas).
-- **Gamificação persistida** em `localStorage` (`ascend-fit-gamification`) com reset diário/semanal automático.
-- **Sincronização de ficha** (parser texto/CSV/JSON) e ação de concluir missão de sync.
-- **Backup/restore JSON** (exportar/importar progresso).
-- **PWA** (instalável, atualização automática via service worker) + `vercel.json`.
-- **Backend mínimo** (FastAPI) apenas para health/configuração futura.
+
+### Treino guiado real
+- **Rotinas prontas:** Upper body: força, Cardio da masmorra e Mobilidade do caçador, além de **treino livre**.
+- **Biblioteca de exercícios em pt-BR** (69 exercícios: peito, costas, pernas, ombros, braços, core, cardio, corpo inteiro e mobilidade) com busca, filtro por grupo muscular e criação de **exercícios personalizados**.
+- **Sessão de treino ativa:** séries de repetições (kg × reps), por tempo (segundos) e cardio (min · km/h), com adicionar/remover séries e exercícios.
+- **Pré-preenchimento inteligente:** carga/reps do último treino já vêm preenchidas na próxima sessão.
+- **Progressão automática:** políticas linear, dupla (faixa de repetições) e por tempo, com **deload de 10%** após 3 sessões sem bater a meta.
+- **Recordes pessoais (PR):** detecção por 1RM estimado (Epley/Brzycki/Lombardi, limite de 12 reps), repetições no peso corporal, tempo e cardio. A primeira sessão de um exercício estabelece a base.
+- **Timer de descanso:** configurável (45 s a 5 min), +15 s/−15 s, pular, barra de progresso, beep (WebAudio) e vibração.
+- **Tela sempre ligada (Wake Lock)** durante o treino, com reaquisição automática ao voltar para a aba e opção de desligar.
+- **Treino ativo persistido:** recarregou a página no meio do treino? Ele é retomado de onde parou.
+- **Histórico de treinos:** duração, séries concluídas, volume total e exercícios realizados.
+
+### Gamificação integrada ao treino real
+- **Cada série concluída** rende XP (+5) e avança a missão diária "Consistência" (5 séries). Desmarcar e marcar de novo não duplica XP.
+- **Finalizar treino** rende XP (+50, +20 de sequência no primeiro treino do dia), mantém a **streak**, avança as missões "Treine Hoje" e "Semana Produtiva" e desbloqueia conquistas.
+- **Recorde pessoal** rende XP (+100) e avança a missão semanal "Quebre Recordes".
+- **Painel do caçador:** nível, rank (F a S), XP, atributos, sequência, missões diárias/semanais com reset automático e conquistas.
+- **Sincronização de ficha** (texto/CSV/JSON/befit) rende XP e conclui a missão diária de sync.
+
+### Backup, privacidade e PWA
+- **Backup unificado JSON:** progresso, missões, conquistas, histórico de treinos, treino ativo, exercícios personalizados, rotinas e preferências. Backups antigos (só gamificação) continuam importáveis.
+- **PWA** instalável com atualização automática (`vite-plugin-pwa` `autoUpdate`), manifest e service worker com no-cache no HTML/SW.
+- **Funciona 100% offline** depois de carregado; sem backend obrigatório.
 
 ## Executar localmente
 
-### Frontend (React + Vite)
+### Frontend (React + Vite + TypeScript)
+
+Requisitos: Node.js 20+ (ou Bun). Com npm:
 
 ```bash
 cd frontend
@@ -22,16 +64,20 @@ npm run dev
 
 Acesse http://localhost:5173.
 
-Build/preview:
+Testes, tipos e build:
 
 ```bash
 cd frontend
+npm test          # Vitest (41 testes das funções puras e do store de treinos)
 npm run typecheck
 npm run build
 npm run preview
 ```
 
+Com Bun: `bun install`, `bun run dev`, `bun run test`, `bun run typecheck`, `bun run build`.
+
 ### Backend (FastAPI, opcional)
+Não é necessário para o app funcionar; existe apenas como base para integrações futuras.
 
 ```bash
 cd backend
@@ -47,36 +93,44 @@ API: http://localhost:8000 (`/health`).
 
 ```text
 Solo_Leveling_Fit/
+├── LICENSE                     # MIT (c) 2026 NickContador
+├── .github/workflows/
+│   ├── pages.yml               # build + deploy do app no GitHub Pages
+│   └── release.yml             # gera ascend-fit-web.zip e publica na Release
 ├── frontend/
-│   ├── public/              # favicon/PWA assets
+│   ├── public/                 # favicon/PWA assets
 │   ├── src/
-│   │   ├── main.tsx         # App integrada (UI + store + sync + backup)
+│   │   ├── main.tsx            # App integrada (landing, treino, gamificação, backup)
 │   │   ├── styles.css
-│   │   ├── components/      # HunterPanel, MissionCard
-│   │   ├── gamification/    # store Zustand (persist), tipos, ranks/XP
-│   │   └── academy_sync/    # parser/merge de ficha (texto/CSV/JSON)
+│   │   ├── components/         # WorkoutSession, ExercisePicker, RestTimer, WorkoutHistory, HunterPanel, MissionCard
+│   │   ├── fitness/            # lógica pura + store de treinos (types, catalog, onerm, history, progression, workout, store, wakelock, sound) e testes Vitest
+│   │   ├── gamification/       # store Zustand (persist), tipos, ranks/XP
+│   │   ├── services/           # cloudSync opcional (stub)
+│   │   └── academy_sync/       # parser/merge de ficha (texto/CSV/JSON/befit)
 │   ├── index.html
-│   ├── vite.config.ts       # Vite + PWA (autoUpdate)
-│   └── vercel.json          # SPA rewrite + headers no-cache para SW/HTML
-├── backend/                 # FastAPI mínimo
+│   ├── vite.config.ts          # Vite + PWA (autoUpdate) + base configurável (VITE_BASE)
+│   └── vercel.json             # SPA rewrite + headers no-cache para SW/HTML
+├── backend/                    # FastAPI mínimo (opcional)
 └── docs/integracao.md
 ```
 
 ## Dados e privacidade
-- O progresso fica no navegador/dispositivo (`localStorage`) com **chave isolada por escopo** (`ascend-fit-gamification:v2:<guest|uid>`). **Não há conta/login neste MVP** (escopo `guest`).
-- Migração automática: dados legados da chave antiga são migrados para o escopo `guest` sem perda.
-- Use **Exportar backup** para guardar/restaurar seu progresso (funciona 100% offline, sem servidor).
-- Atualizações do PWA não apagam o localStorage; limpar dados do site/apagar o navegador pode apagar o progresso local.
+- O progresso de gamificação fica em `ascend-fit-gamification:v2:<guest|uid>` e os treinos em `ascend-fit-fitness:v1:<guest|uid>` no `localStorage`. **Não há conta/login obrigatório** (escopo `guest`).
+- Migração automática: dados legados da chave antiga de gamificação são migrados para o escopo `guest` sem perda; o schema de gamificação v2 foi preservado.
+- Use **Exportar backup** para guardar/restaurar tudo (funciona 100% offline, sem servidor).
+- Atualizações do PWA não apagam o `localStorage`; limpar dados do site/apagar o navegador pode apagar o progresso local — por isso o backup é recomendado.
+- Nenhum dado sai do dispositivo. A sincronização em nuvem é opcional e apenas um ponto de integração (`frontend/.env.example`, `firestore.rules`).
 
-## Modo autônomo / multiusuário (sem depender do seu servidor)
-- O app roda como **estático** (`dist/`) — sem backend obrigatório para progresso.
-- **Camada 1 (sempre ativa):** localStorage por escopo (`guest` ou `uid`).
-- **Camada 2 (portabilidade):** backup JSON export/import.
-- **Camada 3 (opcional):** Firebase/Supabase por `uid` (config via `frontend/.env`, ver `frontend/.env.example`). Sem config, o app continua local.
-- `frontend/firestore.rules` inclui regras de isolamento por `uid` (prontas para publicar no Firebase quando habilitar nuvem).
-- O backend (`backend/`) é opcional e fora do caminho crítico.
+## Deploy
+- **GitHub Pages (automático):** o workflow `.github/workflows/pages.yml` publica a cada push em `main` usando `VITE_BASE=/Solo_Leveling_Fit/`. Basta habilitar Pages com origem **GitHub Actions** nas configurações do repositório.
+- **Release (download):** publique uma tag `v*` (ex.: `git tag v0.2.0 && git push origin v0.2.0`) para o workflow `release.yml` gerar e anexar `ascend-fit-web.zip` à Release. Também pode ser disparado manualmente em Actions informando a tag.
+- **Vercel:** importe o repositório com **Root Directory = `frontend`**; Build command `npm run build`; Output `dist`. O `vercel.json` já inclui rewrite de SPA e no-cache para `sw.js`/`index.html`.
 
-## Deploy (Vercel)
-- Importe o repositório no Vercel com **Root Directory = `frontend`**.
-- Build command: `npm run build` — Output: `dist`.
-- O `vercel.json` já inclui rewrite de SPA e no-cache para `sw.js`/`index.html`.
+## Próximos passos (roadmap)
+- Fase 3: estatísticas avançadas (gráficos de evolução, heatmap de consistência, 1RM na UI).
+- Fase 4: importadores de planilhas (FitNotes/Strong/Hevy), peso corporal e compartilhamento de rotina.
+- Fase 5: lembretes, temas/i18n e empacotamento mobile (Capacitor).
+- Apoio da comunidade/PIX: adiado para uma etapa futura.
+
+## Licença
+[MIT](./LICENSE) © 2026 NickContador. Feito com inspiração em ideias de apps fitness open source; todo o código deste repositório foi escrito/adaptado para a arquitetura local-first do Ascend Fit.

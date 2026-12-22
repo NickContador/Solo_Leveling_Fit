@@ -67,3 +67,148 @@
   .panel-grid,.sync-grid,.achievements-grid{grid-template-columns:1fr}
   .attributes-grid{grid-template-columns:1fr 1fr}
 }
+
+/* ====== Gratuito / selos ====== */
+.free-badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:#c3c8dc;background:#ffffff08;border:1px solid #ffffff16;border-radius:999px;padding:7px 12px;margin:16px 0 0}
+.free-badge:before{content:'';width:6px;height:6px;border-radius:50%;background:#7fe0a8;flex:0 0 6px}
+.free-note{color:#a9aec2}
+
+/* ====== Treino ativo / configurações ====== */
+.active-banner{display:flex;justify-content:space-between;align-items:center;gap:16px;background:linear-gradient(100deg,#221a45,#141a33);border:1px solid #a78eff44;border-radius:10px;padding:16px 20px;margin-bottom:16px;flex-wrap:wrap}
+.active-banner strong{display:block;font-size:15px;margin:4px 0 2px}
+.active-banner small{display:block;font-size:11px;color:#a9aec2}
+.active-label{font:500 9px 'DM Mono';letter-spacing:1.4px;color:#c3b1ff;display:inline-flex;align-items:center;gap:7px}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:#8ee0a8;box-shadow:0 0 0 3px #8ee0a830;display:inline-block;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.workout-settings{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;background:#11131c;border:1px solid #ffffff0e;border-radius:9px;padding:14px 18px;margin-top:16px;font-size:12px;color:#b8bbcb}
+.workout-settings label{display:inline-flex;align-items:center;gap:6px}
+.workout-settings select{background:#0d0f18;color:#f2f3f9;border:1px solid #ffffff1c;border-radius:6px;padding:7px 9px;margin-left:4px}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.toggle input{accent-color:#8e74ff;width:15px;height:15px;margin:0}
+
+/* ====== Sessão de treino ====== */
+.toast{z-index:60}
+.session-overlay{position:fixed;inset:0;z-index:20;background:#05060bdc;backdrop-filter:blur(6px);overflow-y:auto;padding:24px 16px 130px}
+.session-panel{max-width:900px;margin:0 auto;background:#0d0f18;border:1px solid #ffffff18;border-radius:14px;box-shadow:0 24px 80px #000a;overflow:hidden}
+.session-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:22px 24px;border-bottom:1px solid #ffffff0f;background:linear-gradient(110deg,#171430,#0f1120);flex-wrap:wrap}
+.session-header h2{margin:0 0 8px;font-size:22px;letter-spacing:-.6px}
+.session-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;color:#9c9fb0}
+.session-clock{font:600 20px 'DM Mono',monospace;color:#fff;letter-spacing:.5px;margin-right:4px}
+.session-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn-ghost{border:1px solid #ffffff22;background:transparent;color:#c5c8d8;border-radius:7px;padding:11px 12px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn-ghost:hover{background:#ffffff0d;color:#fff}
+.btn-finish,.primary{border:0;border-radius:7px;background:linear-gradient(100deg,#a48bff,#7c60ee);font:700 11px Manrope;letter-spacing:.4px;padding:13px 15px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 12px 26px #5534a33b}
+.btn-finish{padding:11px 13px;white-space:nowrap}
+.session-body{padding:18px 24px 24px;display:flex;flex-direction:column;gap:14px}
+.session-empty{text-align:center;padding:36px 16px;color:#9c9fb0;border:1px dashed #ffffff1c;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.session-empty p{margin:0;font-size:12px}
+.session-error{color:#ff9b9b;font-size:12px;margin:0;line-height:1.5}
+.session-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 24px;border-top:1px solid #ffffff0f;background:#0b0d16;flex-wrap:wrap}
+.session-footer p{margin:0;max-width:520px}
+.entry-card{background:#11131c;border:1px solid #ffffff10;border-radius:11px;padding:16px}
+.entry-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.entry-head h3{margin:0;font-size:16px}
+.entry-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:10px;color:#b9bdd0;border:1px solid #ffffff16;border-radius:999px;padding:3px 8px;background:#ffffff06;display:inline-flex;align-items:center;gap:4px}
+.chip.violet{color:#c3b1ff;border-color:#a78eff44;background:#8d70ed1a}
+.entry-hint{font-size:11px;color:#9c9fb0;margin:10px 0 0;line-height:1.6}
+.entry-hint b{color:#d8cdff;font-weight:600}
+.entry-hint svg{vertical-align:-1px;color:#c3b1ff}
+.entry-last{font-size:11px;color:#8e92a5;margin:4px 0 0;line-height:1.5}
+.entry-sets{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.set-row{display:flex;align-items:center;gap:8px;background:#0c0e17;border:1px solid #ffffff0d;border-radius:8px;padding:8px 10px;min-height:46px}
+.set-row.done{border-color:#7fd6a044;background:#0e1a16}
+.set-index{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#1d2030;color:#b8bbcb;font:600 10px 'DM Mono';display:grid;place-items:center}
+.set-inputs{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.set-inputs label{display:flex;align-items:center;gap:6px;font-size:10px;color:#8e92a5}
+.set-inputs input{width:74px;background:#141726;border:1px solid #ffffff1a;color:#f2f3f9;border-radius:6px;padding:8px 9px;font:600 13px 'DM Mono',monospace}
+.set-inputs input:focus{outline:none;border-color:#a78eff;box-shadow:0 0 0 2px #8e74ff33}
+.set-summary{flex:1;font:600 13px 'DM Mono',monospace;color:#dff5e8;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pr-badge{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.6px;color:#1a1424;background:linear-gradient(120deg,#ffd76a,#ffb347);border-radius:999px;padding:3px 7px}
+.set-check{width:32px;height:32px;flex:0 0 32px;border-radius:8px;border:1px solid #ffffff22;background:#1a1d2c;color:#8e92a5;display:grid;place-items:center;padding:0}
+.set-check:hover{border-color:#a78eff;color:#c9baff}
+.set-check.is-done{border-color:#7fd6a0;background:#1d3a2c;color:#9ef0bc}
+.icon-ghost{border:0;background:transparent;color:#8e92a5;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;padding:0;flex:0 0 30px}
+.icon-ghost:hover{background:#ffffff0d;color:#fff}
+.entry-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.text-link{background:none;border:0;color:#c3b1ff;font-size:11px;font-weight:700;display:inline-flex;gap:6px;align-items:center;padding:4px 0}
+.text-link:hover{color:#e3dcff}
+.add-exercise-btn{width:100%;border:1px dashed #a78eff55;background:#8d70ed12;color:#d8cdff;border-radius:10px;padding:14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.add-exercise-btn:hover{background:#8d70ed22}
+.workout-groups{color:#8e92a5}
+
+/* ====== Timer de descanso ====== */
+.rest-timer{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:20px;width:min(620px,calc(100% - 24px));background:#14162a;border:1px solid #a78eff66;border-radius:12px;padding:14px 16px;box-shadow:0 14px 40px #000a;display:flex;flex-direction:column;gap:10px}
+.rest-timer.finished{border-color:#7fd6a0}
+.rest-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rest-label{font:500 9px 'DM Mono';letter-spacing:1.3px;color:#b7a8ed}
+.rest-timer.finished .rest-label{color:#8ee0a8}
+.rest-clock{font:600 24px 'DM Mono',monospace;line-height:1.15}
+.rest-actions{display:flex;gap:6px;flex-wrap:wrap}
+.rest-btn{border:1px solid #ffffff22;background:#1c1f33;color:#e8e8f2;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:700;display:inline-flex;gap:4px;align-items:center}
+.rest-btn:hover{border-color:#a78eff}
+.rest-skip{border-color:#a78eff66;color:#d8cdff}
+.rest-bar{height:5px;background:#292b3d;border-radius:5px;overflow:hidden}
+.rest-bar i{display:block;height:100%;background:linear-gradient(90deg,#62e6ff,#a48bff);transition:width .25s linear}
+
+/* ====== Seletor de exercícios ====== */
+.picker-overlay{position:fixed;inset:0;z-index:40;background:#030409cf;display:flex;align-items:center;justify-content:center;padding:18px}
+.picker-panel{width:min(700px,100%);max-height:86vh;background:#0e101a;border:1px solid #ffffff1c;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px #000b}
+.picker-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px 18px 12px;border-bottom:1px solid #ffffff0f}
+.picker-head h3{margin:0 0 4px;font-size:16px}
+.picker-head .muted{margin:0}
+.picker-search-wrap{display:flex;align-items:center;gap:8px;margin:14px 18px 6px;background:#141726;border:1px solid #ffffff1c;border-radius:8px;padding:0 12px;color:#8e92a5}
+.picker-search-wrap:focus-within{border-color:#a78eff;box-shadow:0 0 0 2px #8e74ff33}
+.picker-search{flex:1;background:transparent;border:0;color:#f2f3f9;padding:11px 0;font-size:13px}
+.picker-search:focus{outline:none}
+.picker-groups{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px 12px}
+.picker-chip{border:1px solid #ffffff18;background:#151827;color:#aeb2c4;border-radius:999px;padding:6px 10px;font-size:11px}
+.picker-chip:hover{border-color:#a78eff66;color:#e3dcff}
+.picker-chip.active{background:#8d70ed33;border-color:#a78eff77;color:#e3dcff}
+.picker-list{overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.picker-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:transparent;border:1px solid transparent;border-radius:8px;padding:10px;text-align:left;width:100%}
+.picker-item:hover{background:#171a2b;border-color:#ffffff12}
+.picker-item strong{display:block;font-size:13px;margin-bottom:2px}
+.picker-item small{color:#8e92a5;font-size:11px;line-height:1.45}
+.picker-add{font-size:11px;font-weight:700;color:#c3b1ff;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.picker-empty{padding:24px;text-align:center;color:#8e92a5;font-size:12px;margin:0}
+.picker-footer{padding:12px 18px;border-top:1px solid #ffffff0f;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.picker-footer .muted{margin:0}
+.picker-footer-inline{border-top:0;padding:4px 0 0}
+.custom-form{display:flex;flex-direction:column;gap:10px;padding:14px 18px 18px;overflow-y:auto}
+.custom-form > .muted{margin:0}
+.custom-form label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#aeb2c4}
+.custom-form input,.custom-form select{background:#141726;border:1px solid #ffffff1c;color:#f2f3f9;border-radius:7px;padding:9px 10px;font-size:12px}
+.custom-form .toggle{flex-direction:row;align-items:center;font-size:12px;color:#b8bbcb}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-checks{display:flex;gap:16px;flex-wrap:wrap}
+
+/* ====== Histórico de treinos ====== */
+.history-card{background:#11131c;border:1px solid #ffffff10;border-radius:10px;padding:20px;margin-top:18px}
+.history-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.history-head .subhead{margin-bottom:4px}
+.history-head .muted{margin:0}
+.history-totals{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#9c9fb0}
+.history-totals b{color:#e3dcff;font-size:13px}
+.history-list{display:flex;flex-direction:column;gap:10px}
+.history-item{display:flex;justify-content:space-between;gap:16px;background:#0d0f18;border:1px solid #ffffff0d;border-radius:8px;padding:12px 14px;flex-wrap:wrap}
+.history-item h4{margin:0 0 3px;font-size:13px}
+.history-item p{margin:0;font-size:11px;color:#9c9fb0;line-height:1.5}
+.history-metrics{display:flex;gap:14px;align-items:center;font-size:11px;color:#b8bbcb;flex-wrap:wrap}
+.history-metrics span{display:inline-flex;align-items:center;gap:5px}
+.history-empty{font-size:12px;color:#9c9fb0;margin:0;line-height:1.6}
+
+@media(max-width:760px){
+  .session-overlay{padding:0 0 140px}
+  .session-panel{border-radius:0;border-left:0;border-right:0;min-height:100%}
+  .session-header,.session-body,.session-footer{padding-left:16px;padding-right:16px}
+  .session-actions{width:100%}
+  .session-actions .btn-finish{flex:1;justify-content:center}
+  .set-inputs input{width:64px}
+  .rest-timer{bottom:84px}
+  .form-row{grid-template-columns:1fr}
+  .picker-overlay{padding:10px}
+  .active-banner{padding:14px 16px}
+  .workout-settings{gap:12px 16px}
+  .history-head{flex-direction:column;gap:8px}
+}

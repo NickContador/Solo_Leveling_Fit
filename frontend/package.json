@@ -1,14 +1,17 @@
 {
   "name": "ascend-fit",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "license": "MIT",
   "type": "module",
-  "description": "Ascend Fit — experiência fitness gamificada (web, mobile e tablet)",
+  "description": "Ascend Fit — experiência fitness gamificada, gratuita e sem anúncios (web, mobile e tablet)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "lucide-react": "^1.57.0",
@@ -22,6 +25,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "typescript": "^5.7.2",
     "vite": "^5.4.11",
-    "vite-plugin-pwa": "^0.21.1"
+    "vite-plugin-pwa": "^0.21.1",
+    "vitest": "2.1.8"
   }
 }
