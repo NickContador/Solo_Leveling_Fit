@@ -1,7 +1,8 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import type { HunterStats, Mission, Achievement, GameEvent } from './types';
 import { xpForNextLevel, calculateXP, getRankForLevel } from './constants';
+import { CURRENT_GUEST_KEY, getUserStorageKey, migrateGuestToUid, migrateLegacyStorage } from './storageKey';
 
 interface GamificationState {
   stats: HunterStats;
@@ -20,6 +21,24 @@ interface GamificationState {
   importState: (data: unknown) => { ok: boolean; message: string };
   exportState: () => string;
 }
+
+let activeScopeUid: string | null = null;
+const getActiveStorageKey = () => getUserStorageKey(activeScopeUid);
+
+// Migra chave legada (sem escopo) -> guest, antes da hidratação do store
+try { migrateLegacyStorage(activeScopeUid); } catch { /* noop */ }
+
+const scopedStorage = {
+  getItem: (_name: string) => {
+    try { return localStorage.getItem(getActiveStorageKey()); } catch { return null; }
+  },
+  setItem: (_name: string, value: string) => {
+    try { localStorage.setItem(getActiveStorageKey(), value); } catch { /* noop */ }
+  },
+  removeItem: (_name: string) => {
+    try { localStorage.removeItem(getActiveStorageKey()); } catch { /* noop */ }
+  },
+};
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 const weekKey = (d = new Date()) => {
@@ -278,8 +297,9 @@ export const useGamificationStore = create<GamificationState>()(
       },
     }),
     {
-      name: 'ascend-fit-gamification',
+      name: CURRENT_GUEST_KEY,
       version: 2,
+      storage: createJSONStorage(() => scopedStorage),
       partialize: (state) => ({
         stats: state.stats,
         missions: state.missions.map(({ id, progress, completed }) => ({ id, progress, completed })),
@@ -311,3 +331,26 @@ export const useGamificationStore = create<GamificationState>()(
     }
   )
 );
+
+/** Troca o escopo de persistência (guest -> uid) e reidrata o estado. Use ao autenticar/deslogar. */
+export async function setAuthScope(uid?: string | null) {
+  const nextUid = uid ?? null;
+  try { migrateLegacyStorage(nextUid); } catch { /* noop */ }
+  if (nextUid) {
+    try { migrateGuestToUid(nextUid); } catch { /* noop */ }
+  }
+  activeScopeUid = nextUid;
+  try {
+    const key = getUserStorageKey(nextUid);
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      await useGamificationStore.persist.rehydrate();
+    } else {
+      // sem dados no escopo destino: mantém estado atual em memória e persiste no novo escopo
+      useGamificationStore.persist.setOptions({ name: key });
+      useGamificationStore.setState((s) => ({ ...s }));
+    }
+  } catch {
+    // noop
+  }
+}

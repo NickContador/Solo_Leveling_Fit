@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    // Perfil/progresso do usuário: somente o próprio dono lê/escreve.
+    match /usuarios/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['perfil', 'progresso', 'atualizadoEm', 'schemaVersion'])
+        && request.resource.data.schemaVersion is int;
+      allow update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['perfil', 'progresso', 'atualizadoEm', 'schemaVersion'])
+        && request.resource.data.schemaVersion is int;
+      allow delete: if isOwner(userId);
+
+      // Subcoleções (ex.: historico, treinos) também isoladas por dono.
+      match /{document=**} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Bloqueia tudo que não foi explicitamente liberado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

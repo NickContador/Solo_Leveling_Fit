@@ -63,9 +63,18 @@ Solo_Leveling_Fit/
 ```
 
 ## Dados e privacidade
-- O progresso fica no navegador/dispositivo (localStorage). **Não há conta/login neste MVP**.
-- Use **Exportar backup** para guardar/restaurar seu progresso.
+- O progresso fica no navegador/dispositivo (`localStorage`) com **chave isolada por escopo** (`ascend-fit-gamification:v2:<guest|uid>`). **Não há conta/login neste MVP** (escopo `guest`).
+- Migração automática: dados legados da chave antiga são migrados para o escopo `guest` sem perda.
+- Use **Exportar backup** para guardar/restaurar seu progresso (funciona 100% offline, sem servidor).
 - Atualizações do PWA não apagam o localStorage; limpar dados do site/apagar o navegador pode apagar o progresso local.
+
+## Modo autônomo / multiusuário (sem depender do seu servidor)
+- O app roda como **estático** (`dist/`) — sem backend obrigatório para progresso.
+- **Camada 1 (sempre ativa):** localStorage por escopo (`guest` ou `uid`).
+- **Camada 2 (portabilidade):** backup JSON export/import.
+- **Camada 3 (opcional):** Firebase/Supabase por `uid` (config via `frontend/.env`, ver `frontend/.env.example`). Sem config, o app continua local.
+- `frontend/firestore.rules` inclui regras de isolamento por `uid` (prontas para publicar no Firebase quando habilitar nuvem).
+- O backend (`backend/`) é opcional e fora do caminho crítico.
 
 ## Deploy (Vercel)
 - Importe o repositório no Vercel com **Root Directory = `frontend`**.
