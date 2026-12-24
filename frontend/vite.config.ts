@@ -6,13 +6,20 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig(() => {
   const base = process.env.VITE_BASE || '/';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  const buildId = process.env.VITE_APP_BUILD_ID || process.env.GITHUB_SHA?.slice(0, 7) || `local-${Date.now()}`;
+  const appVersion = process.env.npm_package_version || '0.0.0';
   return {
     base: normalizedBase,
+    define: {
+      'import.meta.env.VITE_APP_BUILD_ID': JSON.stringify(buildId),
+      'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
+    },
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        injectRegister: false,
         includeAssets: [
           'favicon.svg',
           'icon.svg',

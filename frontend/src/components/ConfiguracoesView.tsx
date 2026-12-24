@@ -7,7 +7,7 @@ import { RankBadge } from './RankBadge';
 import { RANK_BADGE_COLORS, getRankBadgeFrames, resolveRankBadgeVisual } from '../utils/rankBadgeConfig';
 import { useAudioFeedback } from '../hooks/useAudioFeedback';
 import { useScreenProfile } from '../context/ScreenProfileContext';
-import { CURRENT_SCHEMA_VERSION } from '../services/appUpdate';
+import { APP_BUILD_ID, CURRENT_SCHEMA_VERSION } from '../services/appUpdate';
 import type { DensityPreference } from '../config/screenProfiles';
 import { exportarBackupUnificado, importarBackupUnificado } from '../services/ascendBridge';
 import { salvarLocal } from '../services/persistenciaService';
@@ -267,6 +267,15 @@ export const ConfiguracoesView: React.FC = () => {
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">
             {profile.width}×{profile.height}px
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">
+            Versão: <strong className="text-slate-200">{(import.meta.env.VITE_APP_VERSION as string) || '0.0.0'}</strong>
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">
+            Build: <strong className="text-slate-200 font-mono">{APP_BUILD_ID}</strong>
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">
+            Dados: <strong className="text-slate-200">v{CURRENT_SCHEMA_VERSION}</strong>
           </span>
         </div>
 

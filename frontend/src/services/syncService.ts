@@ -28,6 +28,87 @@ export interface FirestoreErrorInfo {
   };
 }
 
+export type StatusSync = 'idle' | 'pending' | 'syncing' | 'synced' | 'error' | 'offline';
+export const STATUS_SYNC_EVENT = 'solo-legends:sync-status';
+
+export interface EstadoSync {
+  status: StatusSync;
+  uid: string | null;
+  pendente: boolean;
+  ultimaTentativaEm: string | null;
+  ultimoSucessoEm: string | null;
+  erro: string | null;
+}
+
+const estadoSync: EstadoSync = {
+  status: 'idle',
+  uid: null,
+  pendente: false,
+  ultimaTentativaEm: null,
+  ultimoSucessoEm: null,
+  erro: null,
+};
+
+function emitirStatusSync(patch: Partial<EstadoSync>) {
+  Object.assign(estadoSync, patch);
+  try {
+    window.dispatchEvent(new CustomEvent(STATUS_SYNC_EVENT, { detail: { ...estadoSync } }));
+  } catch {
+    // noop
+  }
+}
+
+export function obterStatusSync(): EstadoSync {
+  return { ...estadoSync };
+}
+
+function chaveFila(uid: string) {
+  return `solo_legends_sync_queue_${uid}`;
+}
+
+function lerFila(uid: string): Record<string, unknown> | null {
+  try {
+    const raw = window.localStorage.getItem(chaveFila(uid));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function gravarFila(uid: string, payload: Record<string, unknown>) {
+  try {
+    window.localStorage.setItem(chaveFila(uid), JSON.stringify(payload));
+  } catch {
+    // storage cheio/indisponível: mantém apenas em memória na tentativa atual
+  }
+}
+
+function limparFila(uid: string) {
+  try {
+    window.localStorage.removeItem(chaveFila(uid));
+  } catch {
+    // noop
+  }
+}
+
+function ehErroDeRede(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+  return (
+    msg.includes('offline') ||
+    msg.includes('unavailable') ||
+    msg.includes('network') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('timeout')
+  );
+}
+
+function ehErroDePermissao(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+  return msg.includes('permission-denied') || msg.includes('missing or insufficient permissions') || msg.includes('unauthenticated');
+}
+
 export function handleFirestoreError(
   error: unknown,
   operationType: OperationType,
@@ -152,7 +233,7 @@ export function prepararPayloadNuvem(dados: DadosJogador): Record<string, unknow
   return payload;
 }
 
-export function timestampParaMillis(valor: TimestampServidor | undefined): number {
+export function timestampParaMillis(valor: TimestampServidor | undefined | null): number {
   if (!valor) return 0;
   if (valor instanceof Timestamp) return valor.toMillis();
   if (typeof valor === 'object' && valor !== null && 'toMillis' in valor && typeof (valor as any).toMillis === 'function') {
@@ -174,30 +255,108 @@ export const buscarDadosNuvem = async (uid: string): Promise<DadosJogador | null
     if (!snap.exists()) return null;
     return snap.data() as DadosJogador;
   } catch (err) {
-    const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
-    if (msg.includes('offline') || msg.includes('unavailable') || msg.includes('network')) {
+    if (ehErroDeRede(err)) {
+      emitirStatusSync({ status: 'offline', uid, erro: 'Sem conexão com a nuvem.' });
       return null;
     }
     handleFirestoreError(err, OperationType.GET, docPath);
   }
 };
 
+async function escreverPayload(uid: string, payload: Record<string, unknown>): Promise<void> {
+  const ref = doc(db, 'usuarios', uid);
+  await setDoc(
+    ref,
+    {
+      ...payload,
+      ultimaAtualizacaoServidor: serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
+const tentativasPorUid = new Map<string, number>();
+const timerPorUid = new Map<string, number>();
+
+function agendarRetry(uid: string) {
+  if (typeof window === 'undefined') return;
+  const atual = timerPorUid.get(uid);
+  if (atual) window.clearTimeout(atual);
+  const tentativas = (tentativasPorUid.get(uid) ?? 0) + 1;
+  tentativasPorUid.set(uid, tentativas);
+  const atraso = Math.min(30000, 1000 * 2 ** Math.min(tentativas, 4)); // 2s..30s
+  const timer = window.setTimeout(() => {
+    timerPorUid.delete(uid);
+    void flushSyncPendente(uid);
+  }, atraso);
+  timerPorUid.set(uid, timer);
+}
+
+export async function flushSyncPendente(uid: string): Promise<void> {
+  const pendente = lerFila(uid);
+  if (!pendente) {
+    if (estadoSync.uid === uid && estadoSync.pendente) {
+      emitirStatusSync({ uid, pendente: false, status: 'synced', erro: null });
+    }
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    emitirStatusSync({ uid, pendente: true, status: 'offline', erro: 'Offline: alteração aguardando sincronização.' });
+    return;
+  }
+  emitirStatusSync({ uid, pendente: true, status: 'syncing', erro: null, ultimaTentativaEm: new Date().toISOString() });
+  try {
+    await escreverPayload(uid, pendente);
+    limparFila(uid);
+    tentativasPorUid.delete(uid);
+    emitirStatusSync({ uid, pendente: false, status: 'synced', erro: null, ultimoSucessoEm: new Date().toISOString() });
+  } catch (err) {
+    if (ehErroDePermissao(err)) {
+      emitirStatusSync({ uid, pendente: true, status: 'error', erro: 'Sem permissão para sincronizar (verifique login/e-mail verificado e regras publicadas).' });
+      return; // não retry automático em erro de permissão
+    }
+    if (ehErroDeRede(err)) {
+      emitirStatusSync({ uid, pendente: true, status: 'offline', erro: 'Sem conexão: alteração será enviada quando voltar online.' });
+      agendarRetry(uid);
+      return;
+    }
+    emitirStatusSync({ uid, pendente: true, status: 'error', erro: err instanceof Error ? err.message : 'Falha ao sincronizar.' });
+    agendarRetry(uid);
+  }
+}
+
 export const salvarNuvem = async (uid: string, dados: DadosJogador): Promise<void> => {
   const docPath = `usuarios/${uid}`;
-  try {
-    const ref = doc(db, 'usuarios', uid);
-    const payload = prepararPayloadNuvem(dados);
+  const payload = prepararPayloadNuvem(dados);
+  // Last-write-wins: guarda o payload mais recente localmente antes de tentar enviar.
+  gravarFila(uid, payload);
+  emitirStatusSync({ uid, pendente: true, status: 'pending', erro: null });
 
-    await setDoc(
-      ref,
-      {
-        ...payload,
-        ultimaAtualizacaoServidor: serverTimestamp(),
-      },
-      { merge: true }
-    );
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    emitirStatusSync({ uid, pendente: true, status: 'offline', erro: 'Offline: alteração aguardando sincronização.' });
+    return;
+  }
+
+  emitirStatusSync({ uid, pendente: true, status: 'syncing', erro: null, ultimaTentativaEm: new Date().toISOString() });
+  try {
+    await escreverPayload(uid, payload);
+    limparFila(uid);
+    tentativasPorUid.delete(uid);
+    emitirStatusSync({ uid, pendente: false, status: 'synced', erro: null, ultimoSucessoEm: new Date().toISOString() });
   } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, docPath);
+    if (ehErroDePermissao(err)) {
+      // permissão/regra: manter pendente localmente, mas sinalizar claramente
+      emitirStatusSync({ uid, pendente: true, status: 'error', erro: 'Sem permissão para sincronizar (verifique login/e-mail verificado e regras publicadas).' });
+      handleFirestoreError(err, OperationType.WRITE, docPath);
+    }
+    if (ehErroDeRede(err)) {
+      emitirStatusSync({ uid, pendente: true, status: 'offline', erro: 'Sem conexão: alteração será enviada quando voltar online.' });
+      agendarRetry(uid);
+      return;
+    }
+    emitirStatusSync({ uid, pendente: true, status: 'error', erro: err instanceof Error ? err.message : 'Falha ao sincronizar.' });
+    agendarRetry(uid);
+    // Erro não-rede/perm não bloqueia o app local: fica enfileirado para retry.
   }
 };
 
@@ -218,3 +377,11 @@ export const resolverConflito = (local: DadosJogador, nuvem: DadosJogador): Dado
 
   return localValido > msNuvem ? local : nuvem;
 };
+
+// Reenvia automaticamente quando voltar a ficar online.
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    const uid = auth?.currentUser?.uid || estadoSync.uid;
+    if (uid) void flushSyncPendente(uid);
+  });
+}

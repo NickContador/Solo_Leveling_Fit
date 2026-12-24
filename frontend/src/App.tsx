@@ -9,6 +9,7 @@ import { LevelUpModal } from './components/LevelUpModal';
 import { RestTimer } from './components/RestTimer';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { useWakeLock } from './ascend-core/fitness/wakelock';
+import { APP_ATUALIZADO_EVENT, APP_BUILD_ID, APP_VERSAO_EVENT } from './services/appUpdate';
 
 // Code-splitting: cada tela é carregada sob demanda para reduzir o bundle inicial.
 const PainelView = React.lazy(() => import('./components/PainelView').then((m) => ({ default: m.PainelView })));
@@ -39,6 +40,36 @@ const WakeLockSessao: React.FC = () => {
   const { sessaoAtiva } = useJogador();
   useWakeLock(!!sessaoAtiva);
   return null;
+};
+
+// Aviso discreto quando uma nova versão é aplicada neste dispositivo.
+const AvisoAtualizacao: React.FC = () => {
+  const [visivel, setVisivel] = React.useState(false);
+  const [texto, setTexto] = React.useState('');
+
+  React.useEffect(() => {
+    const mostrar = (msg: string) => {
+      setTexto(msg);
+      setVisivel(true);
+      window.setTimeout(() => setVisivel(false), 6000);
+    };
+    const onVersao = () => mostrar('App atualizado neste dispositivo. Seus dados foram preservados.');
+    const onAtualizado = () => mostrar('Nova versão detectada. Atualizando...');
+    window.addEventListener(APP_VERSAO_EVENT, onVersao as EventListener);
+    window.addEventListener(APP_ATUALIZADO_EVENT, onAtualizado as EventListener);
+    return () => {
+      window.removeEventListener(APP_VERSAO_EVENT, onVersao as EventListener);
+      window.removeEventListener(APP_ATUALIZADO_EVENT, onAtualizado as EventListener);
+    };
+  }, []);
+
+  if (!visivel) return null;
+  return (
+    <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[80] max-w-[92vw] px-4 py-2 rounded-xl border border-emerald-500/40 bg-slate-950/95 text-emerald-200 text-xs font-semibold shadow-lg backdrop-blur">
+      {texto}
+      <span className="ml-2 text-slate-500 font-mono">build {APP_BUILD_ID}</span>
+    </div>
+  );
 };
 
 const HomePage: React.FC<{ onOpenLogin: () => void }> = ({ onOpenLogin }) => {
@@ -210,6 +241,7 @@ const MainLayout: React.FC = () => {
         </Suspense>
       )}
       <WakeLockSessao />
+      <AvisoAtualizacao />
       <RestTimer />
       <LevelUpModal />
       <OfflineIndicator />

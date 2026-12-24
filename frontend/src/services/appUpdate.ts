@@ -1,9 +1,15 @@
+import { registerSW } from 'virtual:pwa-register';
 import { salvarLocal } from './persistenciaService';
 import { DENSITY_PREFERENCE_KEY, isDensityPreference, writeDensityPreference } from '../config/screenProfiles';
 
 export const CURRENT_SCHEMA_VERSION = 4;
 export const ESTADO_EXTERNO_EVENT = 'solo-legends:estado-externo';
 export const APP_ATUALIZADO_EVENT = 'solo-legends:app-atualizado';
+export const APP_VERSAO_EVENT = 'solo-legends:app-versao';
+
+const VERSAO_APP_KEY = 'solo_legends_versao_app';
+// Identificador de build (injetado no bundle) para detectar atualização real.
+export const APP_BUILD_ID = (import.meta.env.VITE_APP_BUILD_ID as string | undefined) || 'dev';
 
 const CHAVE_V3 = 'solo_legends_jogador_v3';
 const CHAVE_V2 = 'solo_legends_jogador_v2';
@@ -130,23 +136,84 @@ export function registrarFlushEstado(fn: () => void): () => void {
   };
 }
 
-function notificarAtualizacao(tipo: string) {
+function notificarAtualizacao(tipo: string, detail?: unknown) {
   try {
-    window.dispatchEvent(new CustomEvent(tipo));
+    window.dispatchEvent(new CustomEvent(tipo, { detail }));
   } catch {
     // ambiente sem CustomEvent
+  }
+}
+
+function marcarVersaoAplicada(): { atualizou: boolean; anterior: string | null } {
+  try {
+    const anterior = window.localStorage.getItem(VERSAO_APP_KEY);
+    if (anterior !== APP_BUILD_ID) {
+      window.localStorage.setItem(VERSAO_APP_KEY, APP_BUILD_ID);
+      return { atualizou: Boolean(anterior) && anterior !== APP_BUILD_ID, anterior };
+    }
+    return { atualizou: false, anterior };
+  } catch {
+    return { atualizou: false, anterior: null };
+  }
+}
+
+let swRegistration: ServiceWorkerRegistration | undefined;
+let updateCheckTimer: number | undefined;
+
+async function checarAtualizacaoSW(motivo: string) {
+  try {
+    if (!swRegistration) return;
+    // Evita checagem inútil offline
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    await swRegistration.update();
+  } catch {
+    // falha silenciosa: próxima tentativa no próximo foco/intervalo
+    void motivo;
+  }
+}
+
+function registrarServiceWorkerComAtualizacaoPeriodica() {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+
+  try {
+    registerSW({
+      immediate: true,
+      onRegisteredSW(_swUrl, registration) {
+        swRegistration = registration;
+        // Checagem imediata e periódica (a cada 60 min) para não ficar desatualizado.
+        void checarAtualizacaoSW('registered');
+        if (updateCheckTimer) window.clearInterval(updateCheckTimer);
+        updateCheckTimer = window.setInterval(() => {
+          void checarAtualizacaoSW('interval');
+        }, 60 * 60 * 1000);
+      },
+      onRegisterError() {
+        // sem impacto: app continua funcionando localmente
+      },
+    });
+  } catch {
+    // ambiente sem suporte ao virtual:pwa-register
   }
 }
 
 /**
  * Mantém o que o usuário já está usando sempre atualizado:
  * - migra o estado salvo a cada inicialização;
+ * - registra o service worker e checa atualizações periodicamente;
  * - grava o estado em memória antes de sair ou quando o PWA atualiza;
  * - propaga mudanças entre abas abertas;
  * - revalida a migração quando um novo service worker assume o controle.
  */
 export function registrarAtualizacoesAutomaticas(): () => void {
   migrarDadosDoUsuario();
+
+  const versao = marcarVersaoAplicada();
+  if (versao.atualizou) {
+    // Sinaliza que uma nova versão do app foi aplicada neste dispositivo.
+    notificarAtualizacao(APP_VERSAO_EVENT, { buildId: APP_BUILD_ID, anterior: versao.anterior });
+  }
+
+  registrarServiceWorkerComAtualizacaoPeriodica();
 
   const aoArmazenar = (event: StorageEvent) => {
     if (!event.key) return;
@@ -160,27 +227,53 @@ export function registrarAtualizacoesAutomaticas(): () => void {
   };
 
   const aoOcultar = () => {
-    if (document.visibilityState === 'hidden') flushEstado?.();
+    if (document.visibilityState === 'hidden') {
+      flushEstado?.();
+    } else {
+      // Ao voltar para a aba, checa se há nova versão publicada.
+      void checarAtualizacaoSW('visible');
+    }
   };
   const aoSair = () => flushEstado?.();
+  const aoFoco = () => { void checarAtualizacaoSW('focus'); };
+  const aoOnline = () => { void checarAtualizacaoSW('online'); };
 
   const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+  let recarregandoPorAtualizacao = false;
   const aoTrocarControlador = () => {
     // O estado em memória já foi gravado ao sair/ocultar; aqui apenas revalida
     // a migração do dado persistido para não sobrescrever a versão nova com a antiga.
     migrarDadosDoUsuario();
-    notificarAtualizacao(APP_ATUALIZADO_EVENT);
+    notificarAtualizacao(APP_ATUALIZADO_EVENT, { buildId: APP_BUILD_ID });
+    // Recarrega uma única vez para garantir que o JS novo seja carregado.
+    // (evita ficar com bundle antigo controlado por SW novo)
+    try {
+      const guardKey = 'solo_legends_reload_atualizacao';
+      const ja = sessionStorage.getItem(guardKey);
+      if (!recarregandoPorAtualizacao && ja !== APP_BUILD_ID) {
+        recarregandoPorAtualizacao = true;
+        sessionStorage.setItem(guardKey, APP_BUILD_ID);
+        window.location.reload();
+      }
+    } catch {
+      // se sessionStorage falhar, não força reload (evita loop)
+    }
   };
 
   window.addEventListener('storage', aoArmazenar);
   window.addEventListener('pagehide', aoSair);
+  window.addEventListener('focus', aoFoco);
+  window.addEventListener('online', aoOnline);
   document.addEventListener('visibilitychange', aoOcultar);
   sw?.addEventListener?.('controllerchange', aoTrocarControlador);
 
   return () => {
     window.removeEventListener('storage', aoArmazenar);
     window.removeEventListener('pagehide', aoSair);
+    window.removeEventListener('focus', aoFoco);
+    window.removeEventListener('online', aoOnline);
     document.removeEventListener('visibilitychange', aoOcultar);
     sw?.removeEventListener?.('controllerchange', aoTrocarControlador);
+    if (updateCheckTimer) window.clearInterval(updateCheckTimer);
   };
 }
