@@ -41,6 +41,9 @@ export const ConfiguracoesView: React.FC = () => {
   const [confirmarReset, setConfirmarReset] = useState(false);
   const [importJsonInput, setImportJsonInput] = useState('');
   const [mensagemStatus, setMensagemStatus] = useState<string | null>(null);
+  const [ultimoBackupEm, setUltimoBackupEm] = useState<string | null>(() => {
+    try { return localStorage.getItem('solo_legends_ultimo_backup_em'); } catch { return null; }
+  });
 
   const { corAtiva, corId, molduraAtiva } = resolveRankBadgeVisual({
     config: rankBadgeConfig,
@@ -59,6 +62,9 @@ export const ConfiguracoesView: React.FC = () => {
       link.download = `solo_legends_backup_${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       URL.revokeObjectURL(url);
+      const agora = new Date().toISOString();
+      try { localStorage.setItem('solo_legends_ultimo_backup_em', agora); } catch {}
+      setUltimoBackupEm(agora);
       setMensagemStatus('✅ Backup completo exportado com sucesso!');
     } catch {
       setMensagemStatus('❌ Erro ao exportar dados.');
@@ -424,6 +430,11 @@ export const ConfiguracoesView: React.FC = () => {
         </h3>
         <p className="text-xs text-slate-400 leading-relaxed">
           Exporte seus dados de progresso, cargas e histórico em formato JSON para restaurar em outro dispositivo ou manter seguro.
+        </p>
+        <p className={`text-[11px] leading-relaxed ${ultimoBackupEm ? 'text-emerald-400/90' : 'text-amber-300/90'}`}>
+          {ultimoBackupEm
+            ? `Último backup exportado neste dispositivo: ${new Date(ultimoBackupEm).toLocaleString('pt-BR')}.`
+            : 'Nenhum backup exportado neste dispositivo ainda. Recomenda-se exportar um backup antes de limpar o navegador ou trocar de aparelho.'}
         </p>
 
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">

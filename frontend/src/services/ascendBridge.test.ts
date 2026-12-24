@@ -68,6 +68,47 @@ beforeEach(() => {
 });
 
 describe('ponte de dados Ascend Fit <-> Solo Legends', () => {
+  it('não replica a sessão demo (sessao_prev_1) para o núcleo Ascend Fit', () => {
+    const jogador: JogadorState = {
+      ...baseJogador,
+      // ascendFit presente => ponte considera o estado conectado e espelha sessões
+      ascendFit: { customExercises: [] } as any,
+      sessoesRoladasShadowIds: ['sessao_prev_1'],
+      sessoesHistorico: [
+        {
+          id: 'sessao_prev_1',
+          dataInicio: '2026-01-01T10:00:00.000Z',
+          dataFim: '2026-01-01T11:00:00.000Z',
+          duracaoSegundos: 3600,
+          nome: 'Demo',
+          modo: 'hunter',
+          exercicios: [],
+          volumeTotalKg: 100,
+          xpGanho: 1,
+          finalizado: true,
+        } as any,
+        {
+          id: 'sessao_real_1',
+          dataInicio: '2026-01-02T10:00:00.000Z',
+          dataFim: '2026-01-02T11:00:00.000Z',
+          duracaoSegundos: 3600,
+          nome: 'Real',
+          modo: 'hunter',
+          exercicios: [],
+          volumeTotalKg: 200,
+          xpGanho: 10,
+          finalizado: true,
+        } as any,
+      ],
+    };
+
+    applyJogadorToCore(jogador);
+    const fitness = useFitnessStore.getState();
+    const ids = fitness.workouts.map(w => w.id);
+    expect(ids).not.toContain('sessao_prev_1');
+    expect(ids).toContain('sessao_real_1');
+  });
+
   it('adapta nível, XP, treinos e rotinas do repositório para o estado do AI Studio', () => {
     useGamificationStore.setState(s => ({
       ...s,

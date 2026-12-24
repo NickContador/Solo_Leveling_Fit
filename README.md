@@ -69,7 +69,7 @@ Testes, tipos e build:
 
 ```bash
 cd frontend
-npm test          # Vitest (71 testes: ponte de dados, treino, 1RM, progressão, sync)
+npm test          # Vitest (79 testes: ponte de dados, treino, 1RM, progressão, sync, perfis de tela)
 npm run typecheck
 npm run build
 VITE_BASE=/Solo_Leveling_Fit/ npm run build   # build para GitHub Pages

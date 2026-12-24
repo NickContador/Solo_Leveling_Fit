@@ -42,7 +42,6 @@ import {
   FileDown,
   Download,
 } from 'lucide-react';
-import { exportarRelatorioProgressoPDF } from '../utils/exportProgressPdf';
 
 export type IntervaloDias = 7 | 14 | 30 | 60 | 90;
 type ModoGrafico = 'area' | 'linhas' | 'barras' | 'radar';
@@ -155,9 +154,11 @@ export const ProgressoChartsView: React.FC = () => {
     setTimeout(() => setMensagemSucesso(null), 4000);
   };
 
-  const handleExportarPdf = () => {
+  const handleExportarPdf = async () => {
     try {
       setExportandoPdf(true);
+      // Import dinâmico: jsPDF/html2canvas só são carregados quando o usuário exporta.
+      const { exportarRelatorioProgressoPDF } = await import('../utils/exportProgressPdf');
       exportarRelatorioProgressoPDF({
         jogador: {
           nome,

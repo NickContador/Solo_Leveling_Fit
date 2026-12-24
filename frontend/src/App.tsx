@@ -1,30 +1,37 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { JogadorProvider, useJogador } from './context/JogadorContext';
 import { ScreenProfileProvider, useScreenProfile } from './context/ScreenProfileContext';
 import { Navbar } from './components/Navbar';
 import { ScreenHelp } from './components/ScreenHelp';
-import { PainelView } from './components/PainelView';
-import { TreinosView } from './components/TreinosView';
-import { WorkoutSessionView } from './components/WorkoutSessionView';
-import { RoutinesView } from './components/RoutinesView';
-import { ExerciseLibraryView } from './components/ExerciseLibraryView';
-import { Calculadora1RM } from './components/Calculadora1RM';
-import { BodyMetricsView } from './components/BodyMetricsView';
-import { SincronizarView } from './components/SincronizarView';
-import { SecurityBountiesView } from './components/SecurityBountiesView';
-import { ConquistasView } from './components/ConquistasView';
-import { ConfiguracoesView } from './components/ConfiguracoesView';
-import { ProgressoChartsView } from './components/ProgressoChartsView';
 import { LevelUpModal } from './components/LevelUpModal';
 import { RestTimer } from './components/RestTimer';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { HunterBestiary } from './components/HunterBestiary';
-import { RankDuelsView } from './components/RankDuelsView';
-import { SobreProjetoView } from './components/SobreProjetoView';
-import { LoginView } from './components/LoginView';
 import { useWakeLock } from './ascend-core/fitness/wakelock';
+
+// Code-splitting: cada tela é carregada sob demanda para reduzir o bundle inicial.
+const PainelView = React.lazy(() => import('./components/PainelView').then((m) => ({ default: m.PainelView })));
+const TreinosView = React.lazy(() => import('./components/TreinosView').then((m) => ({ default: m.TreinosView })));
+const WorkoutSessionView = React.lazy(() => import('./components/WorkoutSessionView').then((m) => ({ default: m.WorkoutSessionView })));
+const RoutinesView = React.lazy(() => import('./components/RoutinesView').then((m) => ({ default: m.RoutinesView })));
+const ExerciseLibraryView = React.lazy(() => import('./components/ExerciseLibraryView').then((m) => ({ default: m.ExerciseLibraryView })));
+const Calculadora1RM = React.lazy(() => import('./components/Calculadora1RM').then((m) => ({ default: m.Calculadora1RM })));
+const BodyMetricsView = React.lazy(() => import('./components/BodyMetricsView').then((m) => ({ default: m.BodyMetricsView })));
+const SincronizarView = React.lazy(() => import('./components/SincronizarView').then((m) => ({ default: m.SincronizarView })));
+const SecurityBountiesView = React.lazy(() => import('./components/SecurityBountiesView').then((m) => ({ default: m.SecurityBountiesView })));
+const ConquistasView = React.lazy(() => import('./components/ConquistasView').then((m) => ({ default: m.ConquistasView })));
+const ConfiguracoesView = React.lazy(() => import('./components/ConfiguracoesView').then((m) => ({ default: m.ConfiguracoesView })));
+const ProgressoChartsView = React.lazy(() => import('./components/ProgressoChartsView').then((m) => ({ default: m.ProgressoChartsView })));
+const HunterBestiary = React.lazy(() => import('./components/HunterBestiary').then((m) => ({ default: m.HunterBestiary })));
+const RankDuelsView = React.lazy(() => import('./components/RankDuelsView').then((m) => ({ default: m.RankDuelsView })));
+const SobreProjetoView = React.lazy(() => import('./components/SobreProjetoView').then((m) => ({ default: m.SobreProjetoView })));
+const LoginView = React.lazy(() => import('./components/LoginView').then((m) => ({ default: m.LoginView })));
+
+// Fallback da suspensão das telas lazy (code-splitting por rota).
+const TelaCarregando: React.FC = () => (
+  <div className="flex items-center justify-center min-h-[240px] text-sm text-slate-400">Carregando...</div>
+);
 
 // Mantém a tela ligada enquanto há uma sessão de treino ativa
 // (mesmo padrão do gymMe: Wake Lock re-adquire ao voltar a ser visível).
@@ -143,6 +150,7 @@ const MainLayout: React.FC = () => {
         } ${profile.bottomSafePadding}`}
       >
         <ScreenHelp tab={tabAtual} />
+        <Suspense fallback={<TelaCarregando />}>
         <Routes>
           <Route path="/" element={<HomePage onOpenLogin={() => setShowLoginModal(true)} />} />
           <Route path="/evolucao" element={<ProgressoChartsView />} />
@@ -160,6 +168,7 @@ const MainLayout: React.FC = () => {
           <Route path="/ajustes" element={<ConfiguracoesView />} />
           <Route path="/sobre" element={<SobreProjetoView />} />
         </Routes>
+        </Suspense>
       </main>
 
       <footer
@@ -195,7 +204,11 @@ const MainLayout: React.FC = () => {
         </div>
       </footer>
 
-      {showLoginModal && <LoginView onClose={() => setShowLoginModal(false)} />}
+      {showLoginModal && (
+        <Suspense fallback={null}>
+          <LoginView onClose={() => setShowLoginModal(false)} />
+        </Suspense>
+      )}
       <WakeLockSessao />
       <RestTimer />
       <LevelUpModal />

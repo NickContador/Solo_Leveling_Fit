@@ -1,0 +1,34 @@
+name: CI (testes e build)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: frontend
+        run: npm ci
+
+      - name: Testes, tipos e build
+        working-directory: frontend
+        env:
+          VITE_BASE: /Solo_Leveling_Fit/
+        run: |
+          npm test
+          npm run typecheck
+          npm run build
