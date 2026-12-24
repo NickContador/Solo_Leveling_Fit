@@ -24,6 +24,15 @@ import { HunterBestiary } from './components/HunterBestiary';
 import { RankDuelsView } from './components/RankDuelsView';
 import { SobreProjetoView } from './components/SobreProjetoView';
 import { LoginView } from './components/LoginView';
+import { useWakeLock } from './ascend-core/fitness/wakelock';
+
+// Mantém a tela ligada enquanto há uma sessão de treino ativa
+// (mesmo padrão do gymMe: Wake Lock re-adquire ao voltar a ser visível).
+const WakeLockSessao: React.FC = () => {
+  const { sessaoAtiva } = useJogador();
+  useWakeLock(!!sessaoAtiva);
+  return null;
+};
 
 const HomePage: React.FC<{ onOpenLogin: () => void }> = ({ onOpenLogin }) => {
   return <PainelView onOpenLogin={onOpenLogin} />;
@@ -73,6 +82,9 @@ const TreinosPage: React.FC = () => {
 const MainLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   const { profile } = useScreenProfile();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
@@ -184,6 +196,7 @@ const MainLayout: React.FC = () => {
       </footer>
 
       {showLoginModal && <LoginView onClose={() => setShowLoginModal(false)} />}
+      <WakeLockSessao />
       <RestTimer />
       <LevelUpModal />
       <OfflineIndicator />
