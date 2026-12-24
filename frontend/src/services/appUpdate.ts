@@ -239,6 +239,8 @@ export function registrarAtualizacoesAutomaticas(): () => void {
   const aoOnline = () => { void checarAtualizacaoSW('online'); };
 
   const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+  // Se já havia controller, este controllerchange indica ATUALIZAÇÃO (não primeiro install).
+  const tinhaController = Boolean(sw?.controller);
   let recarregandoPorAtualizacao = false;
   const aoTrocarControlador = () => {
     // O estado em memória já foi gravado ao sair/ocultar; aqui apenas revalida
@@ -246,13 +248,14 @@ export function registrarAtualizacoesAutomaticas(): () => void {
     migrarDadosDoUsuario();
     notificarAtualizacao(APP_ATUALIZADO_EVENT, { buildId: APP_BUILD_ID });
     // Recarrega uma única vez para garantir que o JS novo seja carregado.
-    // (evita ficar com bundle antigo controlado por SW novo)
+    // Só em atualização real (já existia controller); evita reload na 1ª instalação.
+    if (!tinhaController) return;
     try {
       const guardKey = 'solo_legends_reload_atualizacao';
       const ja = sessionStorage.getItem(guardKey);
-      if (!recarregandoPorAtualizacao && ja !== APP_BUILD_ID) {
+      if (!recarregandoPorAtualizacao && !ja) {
         recarregandoPorAtualizacao = true;
-        sessionStorage.setItem(guardKey, APP_BUILD_ID);
+        sessionStorage.setItem(guardKey, '1');
         window.location.reload();
       }
     } catch {
