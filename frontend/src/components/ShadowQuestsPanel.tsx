@@ -262,7 +262,7 @@ export const ShadowQuestsPanel: React.FC = () => {
             Finalize um treino no Logger Live para acionar a rolagem probabilística de Shadow Extraction (57% a 98% conforme volume, séries e PRs).
           </div>
         ) : (
-          <div className={`grid grid-cols-1 lg:grid-cols-2 ${layout.spacing.gridGap}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${layout.spacing.gridGap}`}>
             {shadowQuestsPendentes.map(quest => {
               const rColor = RANK_COLORS[quest.soldierRank] || '#a855f7';
               const volAtual = volumeAcumuladoQuest[quest.id] || 0;

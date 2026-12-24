@@ -6,6 +6,9 @@ import { PWAInstallButton } from './PWAInstallButton';
 import { RankBadge } from './RankBadge';
 import { RANK_BADGE_COLORS, getRankBadgeFrames, resolveRankBadgeVisual } from '../utils/rankBadgeConfig';
 import { useAudioFeedback } from '../hooks/useAudioFeedback';
+import { useScreenProfile } from '../context/ScreenProfileContext';
+import { CURRENT_SCHEMA_VERSION } from '../services/appUpdate';
+import type { DensityPreference } from '../config/screenProfiles';
 import { exportarBackupUnificado, importarBackupUnificado } from '../services/ascendBridge';
 import { salvarLocal } from '../services/persistenciaService';
 
@@ -34,6 +37,7 @@ export const ConfiguracoesView: React.FC = () => {
     playChallengeSuccessSound,
     playHackerAccessSound,
   } = useAudioFeedback();
+  const { profile, setDensityPreference } = useScreenProfile();
   const [confirmarReset, setConfirmarReset] = useState(false);
   const [importJsonInput, setImportJsonInput] = useState('');
   const [mensagemStatus, setMensagemStatus] = useState<string | null>(null);
@@ -144,7 +148,9 @@ export const ConfiguracoesView: React.FC = () => {
           </div>
           <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
             <span className="text-xs text-slate-400 block font-orbitron">VERSÃO DO SISTEMA</span>
-            <span className="text-cyan-400 font-bold text-base mt-1 block font-mono">Solo Legends v1.0.0 (PWA Ready)</span>
+            <span className="text-cyan-400 font-bold text-base mt-1 block font-mono">
+              Solo Legends v0.3.0 · dados v{CURRENT_SCHEMA_VERSION}
+            </span>
           </div>
         </div>
         <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80">
@@ -226,6 +232,74 @@ export const ConfiguracoesView: React.FC = () => {
             <span>Sobre &amp; Apoio</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
+        </div>
+      </div>
+
+      {/* Layout adaptativo e atualizações automáticas */}
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-orbitron text-slate-200 font-bold flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-amber-400" />
+              Layout por Tela &amp; Atualizações
+            </h3>
+            <p className="text-xs text-slate-400 mt-1">
+              A interface se adapta ao tamanho, orientação e toque do seu dispositivo. Você pode fixar uma densidade se preferir.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 text-[11px] text-slate-400">
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">
+            Tela: <strong className="text-slate-200">{profile.format}</strong>
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">
+            Orientação: <strong className="text-slate-200">{profile.orientation}</strong>
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">
+            Navegação: <strong className="text-slate-200">{profile.navMode}</strong>
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">
+            {profile.width}×{profile.height}px
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {(
+            [
+              { id: 'auto', label: 'Automático', hint: 'Segue a tela' },
+              { id: 'compact', label: 'Compacto', hint: 'Mais conteúdo' },
+              { id: 'comfortable', label: 'Confortável', hint: 'Equilibrado' },
+              { id: 'spacious', label: 'Amplo', hint: 'Mais respiro' },
+            ] as { id: DensityPreference; label: string; hint: string }[]
+          ).map(opcao => {
+            const ativo = profile.densityPreference === opcao.id;
+            return (
+              <button
+                key={opcao.id}
+                type="button"
+                onClick={() => setDensityPreference(opcao.id)}
+                aria-pressed={ativo}
+                className={`min-h-[52px] px-3 py-2 rounded-xl border text-left cursor-pointer transition-colors ${
+                  ativo
+                    ? 'bg-amber-400/15 border-amber-400/50 text-amber-300'
+                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                }`}
+              >
+                <span className="block text-xs font-bold font-orbitron">{opcao.label}</span>
+                <span className="block text-[11px] text-slate-400">{opcao.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="bg-emerald-500/5 border border-emerald-500/25 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-300">
+          <RefreshCw className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+          <span>
+            <strong className="text-emerald-300">Atualização contínua:</strong> quando o app ou o PWA recebe uma versão nova,
+            seus treinos, XP, rotinas, medidas, RankBadge e preferências são migrados automaticamente (esquema v{CURRENT_SCHEMA_VERSION})
+            sem apagar nada. Faça o Backup Total antes de limpar o navegador ou trocar de aparelho.
+          </span>
         </div>
       </div>
 

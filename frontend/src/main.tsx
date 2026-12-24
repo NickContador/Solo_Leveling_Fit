@@ -1,7 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { registrarAtualizacoesAutomaticas } from './services/appUpdate';
 import './index.css';
+
+// Migra dados existentes e mantém o estado em sincronia a cada atualização do app/PWA.
+registrarAtualizacoesAutomaticas();
 
 // Suporta o fallback de rotas do GitHub Pages (404.html -> ?redirect=...).
 try {

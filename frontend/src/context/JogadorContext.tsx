@@ -1,6 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 import { salvarLocal, carregarLocal } from '../services/persistenciaService';
+import {
+  APP_ATUALIZADO_EVENT,
+  ESTADO_EXTERNO_EVENT,
+  migrarDadosDoUsuario,
+  registrarFlushEstado,
+} from '../services/appUpdate';
 import { buscarDadosNuvem, salvarNuvem, resolverConflito } from '../services/syncService';
 import {
   adaptCoreToJogador,
@@ -276,6 +282,7 @@ export const JogadorProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const pendenteNuvemRef = useRef<boolean>(false);
 
   const [state, setState] = useState<JogadorState>(() => {
+    migrarDadosDoUsuario();
     let base: JogadorState = defaultState;
     let hadLocal = false;
     try {
@@ -451,9 +458,42 @@ export const JogadorProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [usuario]);
 
+  // Garante que o progresso em memória seja gravado antes de atualizações do PWA,
+  // troca de aba ou fechamento, e recebe migrações/mudanças de outras abas.
+  const aplicandoExternoRef = useRef(false);
+  useEffect(() => {
+    const removerFlush = registrarFlushEstado(() => salvarLocal(stateRef.current));
+    const aplicarEstadoExterno = () => {
+      const externo = carregarLocal();
+      if (!externo) return;
+      const atual = stateRef.current as any;
+      const externoRevisao = typeof externo.revisao === 'number' ? externo.revisao : 0;
+      const atualRevisao = typeof atual.revisao === 'number' ? atual.revisao : 0;
+      const externoSchema = typeof externo.schemaVersion === 'number' ? externo.schemaVersion : 0;
+      const atualSchema = typeof atual.schemaVersion === 'number' ? atual.schemaVersion : 0;
+      // Nunca regreda o progresso em memória com um estado mais antigo de outra aba/PWA.
+      if (externoRevisao < atualRevisao || externoSchema < atualSchema) return;
+      const normalizar = (e: any) => JSON.stringify({ ...e, ultimaAtualizacao: '' });
+      if (normalizar(externo) === normalizar(atual)) return;
+      aplicandoExternoRef.current = true;
+      setState(prev => ({ ...prev, ...externo }));
+    };
+    window.addEventListener(ESTADO_EXTERNO_EVENT, aplicarEstadoExterno);
+    window.addEventListener(APP_ATUALIZADO_EVENT, aplicarEstadoExterno);
+    return () => {
+      removerFlush();
+      window.removeEventListener(ESTADO_EXTERNO_EVENT, aplicarEstadoExterno);
+      window.removeEventListener(APP_ATUALIZADO_EVENT, aplicarEstadoExterno);
+    };
+  }, []);
+
   // Persiste localmente sempre que state muda, espelha nas chaves do repositório
   // e envia para nuvem com debounce se pendente
   useEffect(() => {
+    if (aplicandoExternoRef.current) {
+      aplicandoExternoRef.current = false;
+      return;
+    }
     salvarLocal(state);
     if (state.ascendFit || hasAscendCoreData()) {
       applyJogadorToCore(state);

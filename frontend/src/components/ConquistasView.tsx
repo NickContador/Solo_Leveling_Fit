@@ -51,7 +51,7 @@ export const ConquistasView: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {conquistasCalculadas.map(conquista => (
           <div
             key={conquista.id}
@@ -75,7 +75,7 @@ export const ConquistasView: React.FC = () => {
               </div>
               <p className="text-xs text-slate-400 leading-relaxed">{conquista.descricao}</p>
               <div className="pt-2">
-                <span className={`text-[10px] font-orbitron px-2 py-0.5 rounded font-semibold ${
+                <span className={`text-[11px] font-orbitron px-2 py-0.5 rounded font-semibold ${
                   conquista.desbloqueada ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-500'
                 }`}>
                   {conquista.desbloqueada ? 'CONQUISTADO' : 'BLOQUEADO'}

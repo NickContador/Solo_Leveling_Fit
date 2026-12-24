@@ -182,24 +182,24 @@ export const HunterBestiary: React.FC = () => {
 
           <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto shrink-0">
             <div className="bg-slate-950/90 border border-slate-800 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-center">
-              <span className="text-[9px] sm:text-[10px] font-orbitron text-slate-400 uppercase block">Caçadas</span>
+              <span className="text-[10px] sm:text-[11px] font-orbitron text-slate-400 uppercase block">Caçadas</span>
               <span className="text-sm sm:text-lg font-black font-orbitron text-cyan-400 tabular-nums">
                 {desafiosResolvidos.length}/{SECURITY_CHALLENGES.length}
               </span>
             </div>
             <div className="bg-slate-950/90 border border-slate-800 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-center">
-              <span className="text-[9px] sm:text-[10px] font-orbitron text-slate-400 uppercase block">XP Coletado</span>
+              <span className="text-[10px] sm:text-[11px] font-orbitron text-slate-400 uppercase block">XP Coletado</span>
               <span className="text-sm sm:text-lg font-black font-orbitron text-amber-400 tabular-nums">
                 {xpConquistado}
               </span>
-              <span className="text-[9px] sm:text-[10px] font-mono text-slate-500 block">/ {xpTotalPossivel}</span>
+              <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 block">/ {xpTotalPossivel}</span>
             </div>
             <div className="bg-slate-950/90 border border-slate-800 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-center">
-              <span className="text-[9px] sm:text-[10px] font-orbitron text-slate-400 uppercase block">Hacking</span>
+              <span className="text-[10px] sm:text-[11px] font-orbitron text-slate-400 uppercase block">Hacking</span>
               <span className="text-sm sm:text-lg font-black font-orbitron text-emerald-400 tabular-nums">
                 {hacking}
               </span>
-              <span className="text-[9px] sm:text-[10px] font-mono text-slate-500 block">DISC {disciplina}</span>
+              <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 block">DISC {disciplina}</span>
             </div>
           </div>
         </div>
@@ -219,7 +219,7 @@ export const HunterBestiary: React.FC = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {conquistasSeguranca.map(c => (
             <div
               key={c.id}

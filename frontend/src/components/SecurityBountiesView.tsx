@@ -59,9 +59,9 @@ export const SecurityBountiesView: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
         {/* Challenges List */}
-        <div className="lg:col-span-1 space-y-3">
+        <div className="md:col-span-1 space-y-3">
           <h3 className="text-xs font-orbitron text-slate-400 tracking-wider uppercase mb-2">
             Missões de Segurança Disponíveis
           </h3>
@@ -70,7 +70,8 @@ export const SecurityBountiesView: React.FC = () => {
             const selecionado = desafioSelecionado?.id === desafio.id;
 
             return (
-              <div
+              <button
+                type="button"
                 key={desafio.id}
                 onClick={() => {
                   setDesafioSelecionado(desafio);
@@ -78,7 +79,8 @@ export const SecurityBountiesView: React.FC = () => {
                   setMostrarDica(false);
                   setRespostaUsuario('');
                 }}
-                className={`p-4 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-3 ${
+                aria-pressed={selecionado}
+                className={`min-h-[44px] w-full text-left p-4 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-3 ${
                   selecionado
                     ? 'bg-slate-800 border-cyan-500 shadow-lg shadow-cyan-500/10'
                     : 'bg-slate-900 border-slate-800 hover:border-slate-700'
@@ -101,13 +103,13 @@ export const SecurityBountiesView: React.FC = () => {
                     RESOLVIDO
                   </span>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>
 
         {/* Challenge Detail & Execution Terminal */}
-        <div className="lg:col-span-2">
+        <div className="md:col-span-2 min-w-0">
           {desafioSelecionado ? (
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
@@ -128,7 +130,7 @@ export const SecurityBountiesView: React.FC = () => {
 
               <div className="space-y-3">
                 <p className="text-slate-300 text-sm leading-relaxed">{desafioSelecionado.descricao}</p>
-                <div className="bg-slate-950 border border-slate-800 p-4 rounded-xl font-mono text-sm text-cyan-300">
+                <div className="bg-slate-950 border border-slate-800 p-4 rounded-xl font-mono text-sm text-cyan-300 overflow-x-auto break-words whitespace-pre-wrap">
                   <span className="text-slate-500 block text-xs mb-1">ENUNCIADO DO PROBLEMA:</span>
                   {desafioSelecionado.enunciado}
                 </div>

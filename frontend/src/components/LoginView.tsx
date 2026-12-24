@@ -35,14 +35,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-      <div className="bg-slate-950 border-2 border-purple-500/60 rounded-3xl w-full max-w-md p-6 sm:p-8 shadow-[0_0_60px_rgba(168,85,247,0.35)] space-y-6 text-center relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 bg-black/85 backdrop-blur-md">
+      <div className="bg-slate-950 border-2 border-purple-500/60 rounded-3xl w-full max-w-md max-h-[92dvh] overflow-y-auto my-auto p-5 sm:p-8 shadow-[0_0_60px_rgba(168,85,247,0.35)] space-y-5 sm:space-y-6 text-center relative">
         {onClose && (
           <button
             type="button"
             onClick={handleFechar}
             aria-label="Fechar janela de sincronização"
-            className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 transition-colors cursor-pointer"
+            className="touch-target absolute top-3 right-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 transition-colors cursor-pointer flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>

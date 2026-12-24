@@ -342,7 +342,7 @@ export const PvpArenaPanel: React.FC = () => {
       </div>
 
       {/* Opponents Grid */}
-      <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${layout.spacing.gridGap}`}>
+      <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${layout.spacing.gridGap}`}>
         {oponentesFiltrados.map(op => {
           const rColor = RANK_COLORS[op.rank];
           const chanceVitoria = estimarChanceVitoriaPvp(poderJogador, op.poderCombate);

@@ -199,17 +199,17 @@ export const Calculadora1RM: React.FC<Calculadora1RMProps> = ({ exercicioIdInici
             </p>
 
             {/* Scientific Formulas Breakdown */}
-            <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-800 text-xs font-mono">
-              <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block text-[10px] uppercase">Epley</span>
+            <div className="grid grid-cols-1 xs:grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-800 text-xs font-mono">
+              <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800 flex items-center justify-between xs:block">
+                <span className="text-slate-500 block text-[11px] uppercase">Epley</span>
                 <span className="font-bold text-slate-200">{resultado1RM.epley} kg</span>
               </div>
-              <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block text-[10px] uppercase">Brzycki</span>
+              <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800 flex items-center justify-between xs:block">
+                <span className="text-slate-500 block text-[11px] uppercase">Brzycki</span>
                 <span className="font-bold text-slate-200">{resultado1RM.brzycki} kg</span>
               </div>
-              <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block text-[10px] uppercase">Lombardi</span>
+              <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800 flex items-center justify-between xs:block">
+                <span className="text-slate-500 block text-[11px] uppercase">Lombardi</span>
                 <span className="font-bold text-slate-200">{resultado1RM.lombardi} kg</span>
               </div>
             </div>

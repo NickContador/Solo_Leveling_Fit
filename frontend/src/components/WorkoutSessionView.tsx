@@ -507,14 +507,15 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({ onFechar
                         </div>
                         <button
                           onClick={() => removerSerie(exIdx, serie.id)}
-                          className="p-1.5 text-slate-500 hover:text-rose-400 transition-colors shrink-0"
+                          className="touch-target text-slate-500 hover:text-rose-400 transition-colors shrink-0 flex items-center justify-center cursor-pointer"
+                          aria-label="Remover série"
                           title="Remover série"
                         >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-[1fr_1fr_auto_auto] gap-2 items-end">
+                      <div className="grid grid-cols-2 xs:grid-cols-[1fr_1fr_auto_auto] gap-2 items-end">
                         <div>
                           <label className="text-[10px] font-semibold uppercase text-slate-400 block mb-1">
                             Carga (kg)
@@ -532,7 +533,7 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({ onFechar
                               const val = normalizarCargaKg(raw);
                               atualizarSerie(exIdx, serie.id, { cargaKg: val });
                             }}
-                            className="w-full min-h-[40px] bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-center font-mono font-bold text-white focus:border-emerald-500 focus:outline-none"
+                            className="w-full min-h-[44px] bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-center font-mono font-bold text-white focus:border-emerald-500 focus:outline-none"
                           />
                         </div>
 
@@ -552,7 +553,7 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({ onFechar
                               const val = normalizarRepeticoes(raw);
                               atualizarSerie(exIdx, serie.id, { repeticoes: val });
                             }}
-                            className="w-full min-h-[40px] bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-center font-mono font-bold text-white focus:border-emerald-500 focus:outline-none"
+                            className="w-full min-h-[44px] bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-center font-mono font-bold text-white focus:border-emerald-500 focus:outline-none"
                           />
                         </div>
 
@@ -567,7 +568,7 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({ onFechar
                               const val = normalizarRpe(parseInt(e.target.value, 10));
                               atualizarSerie(exIdx, serie.id, { rpe: val });
                             }}
-                            className="min-h-[40px] bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs font-mono text-slate-300 focus:border-emerald-500 focus:outline-none"
+                            className="min-h-[44px] w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs font-mono text-slate-300 focus:border-emerald-500 focus:outline-none"
                           >
                             {[6, 7, 8, 9, 10].map(r => (
                               <option key={r} value={r}>
@@ -579,7 +580,7 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({ onFechar
 
                         <button
                           onClick={() => handleConcluirSerie(exIdx, serie, exSessao.nome)}
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                          className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                             serie.concluida
                               ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30'
                               : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white border border-slate-700'
@@ -595,7 +596,7 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({ onFechar
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
+                  <table className="w-full min-w-[720px] text-left text-sm">
                   <thead>
                     <tr className="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
                       <th className="py-2 px-2 w-12 text-center">Série</th>

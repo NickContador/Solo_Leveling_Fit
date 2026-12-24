@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { JogadorProvider, useJogador } from './context/JogadorContext';
+import { ScreenProfileProvider, useScreenProfile } from './context/ScreenProfileContext';
 import { Navbar } from './components/Navbar';
+import { ScreenHelp } from './components/ScreenHelp';
 import { PainelView } from './components/PainelView';
 import { TreinosView } from './components/TreinosView';
 import { WorkoutSessionView } from './components/WorkoutSessionView';
@@ -71,6 +73,7 @@ const TreinosPage: React.FC = () => {
 const MainLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { profile } = useScreenProfile();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   const getTabFromPath = () => {
@@ -79,7 +82,7 @@ const MainLayout: React.FC = () => {
     if (location.pathname === '/exercicios') return 'exercicios';
     if (location.pathname === '/calculadora-1rm') return '1rm';
     if (location.pathname === '/medidas') return 'medidas';
-    if (location.pathname === '/sincronizar') return 'treinos';
+    if (location.pathname === '/sincronizar') return 'sincronizar';
     if (location.pathname === '/seguranca') return 'seguranca';
     if (location.pathname === '/bestiario') return 'bestiario';
     if (location.pathname === '/duelos') return 'duelos';
@@ -98,6 +101,7 @@ const MainLayout: React.FC = () => {
     if (tab === '1rm') navigate('/calculadora-1rm');
     if (tab === 'medidas') navigate('/medidas');
     if (tab === 'treinos') navigate('/treinos');
+    if (tab === 'sincronizar') navigate('/sincronizar');
     if (tab === 'seguranca') navigate('/seguranca');
     if (tab === 'bestiario') navigate('/bestiario');
     if (tab === 'duelos') navigate('/duelos');
@@ -106,14 +110,27 @@ const MainLayout: React.FC = () => {
     if (tab === 'sobre') navigate('/sobre');
   };
 
+  const tabAtual = getTabFromPath();
+
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-slate-950 overflow-x-clip">
+    <div
+      data-screen-format={profile.format}
+      data-screen-orientation={profile.orientation}
+      data-layout-density={profile.density}
+      data-nav-mode={profile.navMode}
+      className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-slate-950 overflow-x-clip"
+    >
       <Navbar
-        paginaAtual={getTabFromPath()}
+        paginaAtual={tabAtual}
         setPaginaAtual={setPaginaAtual}
         onOpenLogin={() => setShowLoginModal(true)}
       />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 lg:pb-8">
+      <main
+        className={`flex-1 max-w-7xl w-full mx-auto ${
+          profile.density === 'compact' ? 'px-3 py-3' : 'px-3 sm:px-6 lg:px-8 py-4 sm:py-6'
+        } ${profile.bottomSafePadding}`}
+      >
+        <ScreenHelp tab={tabAtual} />
         <Routes>
           <Route path="/" element={<HomePage onOpenLogin={() => setShowLoginModal(true)} />} />
           <Route path="/evolucao" element={<ProgressoChartsView />} />
@@ -133,28 +150,32 @@ const MainLayout: React.FC = () => {
         </Routes>
       </main>
 
-      <footer className="border-t border-slate-800/80 bg-slate-950/60 px-4 py-4">
+      <footer
+        className={`border-t border-slate-800/80 bg-slate-950/60 px-4 py-4 ${
+          profile.navMode === 'bottom' ? 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]' : ''
+        }`}
+      >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
           <span>Solo Legends &middot; 100% Gratuito &amp; Offline-First</span>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => navigate('/sobre')}
-              className="text-slate-300 hover:text-amber-400 transition-colors cursor-pointer"
+              className="min-h-[44px] px-1 text-slate-300 hover:text-amber-400 transition-colors cursor-pointer"
             >
               Visão Geral, Roteiro &amp; Apoio Comunitário
             </button>
             <button
               type="button"
               onClick={() => navigate('/ajustes')}
-              className="text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="min-h-[44px] px-1 text-slate-400 hover:text-white transition-colors cursor-pointer"
             >
               Backup JSON
             </button>
             <button
               type="button"
               onClick={() => setShowLoginModal(true)}
-              className="text-purple-400 hover:text-purple-300 transition-colors cursor-pointer font-bold"
+              className="min-h-[44px] px-1 text-purple-400 hover:text-purple-300 transition-colors cursor-pointer font-bold"
             >
               Sincronizar Cloud
             </button>
@@ -174,9 +195,11 @@ export default function App() {
   return (
     <AuthProvider>
       <JogadorProvider>
-        <BrowserRouter basename={import.meta.env.BASE_URL}>
-          <MainLayout />
-        </BrowserRouter>
+        <ScreenProfileProvider>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
+            <MainLayout />
+          </BrowserRouter>
+        </ScreenProfileProvider>
       </JogadorProvider>
     </AuthProvider>
   );

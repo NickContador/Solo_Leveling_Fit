@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+/* Breakpoint extra para celulares estreitos (<= 399px) e tom intermediário */
+@theme {
+  --breakpoint-xs: 400px;
+  --color-slate-850: #1a2639;
+}
+
 @layer base {
   html {
-    font-size: clamp(14px, 0.875rem + 0.25vw, 16px);
+    font-size: clamp(15px, 0.9375rem + 0.2vw, 16px);
+    -webkit-text-size-adjust: 100%;
   }
 
   html,
@@ -25,6 +32,15 @@
   }
 }
 
+/* Evita zoom automático ao focar campos no iOS (apenas em toque/mobile) */
+@media (pointer: coarse) and (max-width: 767px) {
+  input:not([type='range']):not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -33,9 +49,68 @@
   display: none;
 }
 
+/* Áreas seguras para PWA instalada (entalhe / barra de gestos) */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Alvo mínimo confortável para toque em telas sensíveis */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Rolagem horizontal de tabelas e cartões sem quebrar o layout da página */
+.overflow-x-auto,
+.overflow-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+/* Em telas baixas (celular na horizontal / divisão de tela), reduz alturas fixas */
+@media (max-height: 620px) {
+  .short-viewport-compact {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+}
+
 .font-orbitron {
   font-family: 'Orbitron', sans-serif;
 }
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes pulseGentle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideInFromBottom {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-spin-slow { animation: spinSlow 8s linear infinite; }
+.animate-pulse-gentle { animation: pulseGentle 2.4s ease-in-out infinite; }
+.animate-in,
+.animate-fadeIn { animation: fadeIn 0.2s ease-out both; }
+.fade-in { animation: fadeIn 0.2s ease-out both; }
+.slide-in-from-bottom-5 { animation: slideInFromBottom 0.25s ease-out both; }
+.zoom-in-95 { animation: scaleUp 0.22s ease-out both; }
+.animate-scaleUp { animation: scaleUp 0.25s ease-out both; }
 
 @keyframes pulseGlow {
   0%, 100% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.2); }
@@ -102,6 +177,14 @@
   .animate-levelup-shockwave-delayed,
   .animate-levelup-crest,
   .animate-levelup-rays,
+  .animate-spin-slow,
+  .animate-pulse-gentle,
+  .animate-in,
+  .animate-fadeIn,
+  .animate-scaleUp,
+  .fade-in,
+  .slide-in-from-bottom-5,
+  .zoom-in-95,
   .glow-amber {
     animation: none !important;
   }

@@ -221,24 +221,28 @@ export const BodyMetricsView: React.FC = () => {
                 </div>
                 <button
                   onClick={() => removerMedidaCorporal(item.id)}
-                  className="p-2 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"
+                  className="touch-target text-slate-500 hover:text-rose-400 transition-colors cursor-pointer flex items-center justify-center"
+                  aria-label="Excluir medição"
                   title="Excluir medição"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
-              <div className="grid grid-cols-3 gap-2 text-[11px] font-mono text-slate-300">
-                <span className="bg-slate-900 px-2 py-1 rounded border border-slate-800">BF: {item.gorduraPercentual ? `${item.gorduraPercentual}%` : '—'}</span>
-                <span className="bg-slate-900 px-2 py-1 rounded border border-slate-800">Cintura: {item.cinturaCm ? `${item.cinturaCm}cm` : '—'}</span>
-                <span className="bg-slate-900 px-2 py-1 rounded border border-slate-800">Peito: {item.peitoralCm ? `${item.peitoralCm}cm` : '—'}</span>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono text-slate-300">
+                <span className="bg-slate-900 px-2 py-1.5 rounded border border-slate-800">BF: {item.gorduraPercentual ? `${item.gorduraPercentual}%` : '—'}</span>
+                <span className="bg-slate-900 px-2 py-1.5 rounded border border-slate-800">Cintura: {item.cinturaCm ? `${item.cinturaCm}cm` : '—'}</span>
+                <span className="bg-slate-900 px-2 py-1.5 rounded border border-slate-800">Peito: {item.peitoralCm ? `${item.peitoralCm}cm` : '—'}</span>
+                <span className="bg-slate-900 px-2 py-1.5 rounded border border-slate-800">Braço D: {item.bracoDireitoCm ? `${item.bracoDireitoCm}cm` : '—'}</span>
+                <span className="bg-slate-900 px-2 py-1.5 rounded border border-slate-800">Braço E: {item.bracoEsquerdoCm ? `${item.bracoEsquerdoCm}cm` : '—'}</span>
+                <span className="bg-slate-900 px-2 py-1.5 rounded border border-slate-800">Coxa D/E: {item.coxaDireitaCm || item.coxaEsquerdaCm ? `${item.coxaDireitaCm ?? '—'}/${item.coxaEsquerdaCm ?? '—'}cm` : '—'}</span>
               </div>
               {item.notas && <p className="text-xs text-slate-400">{item.notas}</p>}
             </div>
           ))}
         </div>
 
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
               <tr className="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
                 <th className="py-2.5 px-3">Data</th>

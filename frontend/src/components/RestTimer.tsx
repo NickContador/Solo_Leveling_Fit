@@ -45,7 +45,7 @@ export const RestTimer: React.FC = () => {
   // Minimized floating bubble
   if (restTimer.minimizado) {
     return (
-      <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:bottom-6 sm:right-6 z-50 max-w-[calc(100vw-24px)] flex items-center gap-2 sm:gap-3 bg-slate-900/95 border-2 border-emerald-500 shadow-2xl backdrop-blur-md px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full animate-pulse-gentle">
+      <div className="fixed bottom-[calc(7.75rem+env(safe-area-inset-bottom))] right-3 sm:bottom-6 sm:right-6 z-50 max-w-[calc(100vw-24px)] flex items-center gap-2 sm:gap-3 bg-slate-900/95 border-2 border-emerald-500 shadow-2xl backdrop-blur-md px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full animate-pulse-gentle">
         <div
           role="timer"
           aria-live="polite"
@@ -60,7 +60,7 @@ export const RestTimer: React.FC = () => {
 
         <button
           onClick={restTimer.pausado ? retomarRestTimer : pausarRestTimer}
-          className="p-1.5 hover:bg-slate-800 rounded-full text-slate-300 hover:text-white transition-colors"
+          className="touch-target hover:bg-slate-800 rounded-full text-slate-300 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
           title={restTimer.pausado ? 'Retomar' : 'Pausar'}
           aria-label={restTimer.pausado ? 'Retomar cronômetro' : 'Pausar cronômetro'}
         >
@@ -69,7 +69,7 @@ export const RestTimer: React.FC = () => {
 
         <button
           onClick={() => ajustarTempoRestTimer(15)}
-          className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-full font-medium"
+          className="min-h-[44px] px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-full font-medium cursor-pointer"
           title="+15 segundos"
         >
           +15s
@@ -77,7 +77,7 @@ export const RestTimer: React.FC = () => {
 
         <button
           onClick={toggleMinimizarRestTimer}
-          className="p-1.5 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors"
+          className="touch-target hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
           title="Expandir"
         >
           <Maximize2 className="w-4 h-4" />
@@ -96,7 +96,7 @@ export const RestTimer: React.FC = () => {
 
   // Expanded floating modal
   return (
-    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:w-80 max-w-[calc(100vw-24px)] bg-slate-950/95 border border-slate-800 rounded-2xl shadow-2xl backdrop-blur-xl p-4 sm:p-5 overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-bottom-5">
+    <div className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:w-80 max-w-[calc(100vw-24px)] max-h-[80dvh] overflow-y-auto bg-slate-950/95 border border-slate-800 rounded-2xl shadow-2xl backdrop-blur-xl p-4 sm:p-5 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5">
       {/* Background Accent glow */}
       <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl pointer-events-none opacity-20 bg-amber-500" />
 
@@ -111,14 +111,16 @@ export const RestTimer: React.FC = () => {
         <div className="flex items-center gap-1">
           <button
             onClick={toggleMinimizarRestTimer}
-            className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+            aria-label="Minimizar cronômetro de descanso"
+            className="touch-target text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
             title="Minimizar"
           >
             <Minimize2 className="w-4 h-4" />
           </button>
           <button
             onClick={pararRestTimer}
-            className="p-1 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+            aria-label="Fechar cronômetro de descanso"
+            className="touch-target text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
             title="Fechar"
           >
             <X className="w-4 h-4" />
@@ -171,7 +173,7 @@ export const RestTimer: React.FC = () => {
       <div className="flex items-center justify-center gap-2 mb-4">
         <button
           onClick={() => ajustarTempoRestTimer(-15)}
-          className="flex items-center gap-1 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors active:scale-95"
+          className="min-h-[44px] flex items-center gap-1 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white px-3 rounded-lg transition-colors active:scale-95 cursor-pointer"
         >
           <Minus className="w-3.5 h-3.5" /> 15s
         </button>
@@ -197,7 +199,7 @@ export const RestTimer: React.FC = () => {
 
         <button
           onClick={() => ajustarTempoRestTimer(15)}
-          className="flex items-center gap-1 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors active:scale-95"
+          className="min-h-[44px] flex items-center gap-1 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white px-3 rounded-lg transition-colors active:scale-95 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" /> 15s
         </button>
@@ -213,7 +215,7 @@ export const RestTimer: React.FC = () => {
             <button
               key={sec}
               onClick={() => iniciarRestTimer(sec, restTimer.exercicioNome)}
-              className={`py-1 rounded-lg text-xs font-mono font-medium border transition-colors ${
+              className={`min-h-[44px] rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer ${
                 restTimer.segundosTotais === sec
                   ? 'bg-amber-500/20 border-amber-500/60 text-amber-300'
                   : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800'
