@@ -1,39 +1,92 @@
 import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   const base = process.env.VITE_BASE || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
   return {
-    base,
+    base: normalizedBase,
     plugins: [
       react(),
+      tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg'],
+        includeAssets: [
+          'favicon.svg',
+          'icon.svg',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+        ],
         manifest: {
-          name: 'Ascend Fit',
-          short_name: 'AscendFit',
-          description: 'Treino gamificado, gratuito e sem anúncios: missões, XP, níveis, sequência e treinos guiados.',
-          theme_color: '#090b13',
-          background_color: '#090b13',
+          id: normalizedBase,
+          name: 'Solo Legends Fit',
+          short_name: 'Solo Legends',
+          description:
+            'Rastreador de treinos com sobrecarga progressiva, RPG Hunter, Shadow Quests e suporte offline.',
+          theme_color: '#090d16',
+          background_color: '#090d16',
           display: 'standalone',
           lang: 'pt-BR',
-          start_url: base,
-          scope: base,
+          start_url: normalizedBase,
+          scope: normalizedBase,
           icons: [
-            { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
+            {
+              src: `${normalizedBase}pwa-192x192.png`,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: `${normalizedBase}pwa-512x512.png`,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: `${normalizedBase}pwa-maskable-512x512.png`,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-          navigateFallback: `${base}index.html`
-        }
-      })
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          navigateFallback: `${normalizedBase}index.html`,
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-cache',
+                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'gstatic-fonts-cache',
+                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+          ],
+        },
+        devOptions: { enabled: true, type: 'module' },
+      }),
     ],
-    server: {
-      port: 5173,
-      host: true,
+    resolve: {
+      alias: {
+        '@': new URL('.', import.meta.url).pathname,
+      },
     },
+    server: { host: '0.0.0.0', port: 3000 },
   };
 });

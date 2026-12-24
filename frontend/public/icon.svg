@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="96" y1="80" x2="416" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="55%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="200" y1="120" x2="312" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+
+  <!-- Outer Hunter Hexagon -->
+  <polygon
+    points="256,56 430,156 430,356 256,456 82,356 82,156"
+    fill="#0f172a"
+    stroke="url(#accentGrad)"
+    stroke-width="18"
+    stroke-linejoin="round"
+  />
+
+  <!-- Inner Subtle Ring -->
+  <polygon
+    points="256,92 398,174 398,338 256,420 114,338 114,174"
+    fill="none"
+    stroke="#1e293b"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Stylized Dumbbell Bar -->
+  <rect x="148" y="244" width="216" height="24" rx="12" fill="#10b981"/>
+  <rect x="132" y="204" width="32" height="104" rx="10" fill="#10b981"/>
+  <rect x="348" y="204" width="32" height="104" rx="10" fill="#10b981"/>
+  <rect x="108" y="220" width="20" height="72" rx="8" fill="#059669"/>
+  <rect x="384" y="220" width="20" height="72" rx="8" fill="#059669"/>
+
+  <!-- Solo Legends Awakening Lightning Bolt -->
+  <polygon
+    points="278,128 194,264 252,264 232,384 320,242 262,242"
+    fill="url(#boltGrad)"
+    stroke="#090d16"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+</svg>

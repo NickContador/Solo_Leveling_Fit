@@ -1,0 +1,66 @@
+{
+    "dados_gerais": {
+        "nome": "Caçador Shadow",
+        "idade": "25",
+        "nivel": "iniciante",
+        "objetivo": "Superar os próprios limites e alcançar Rank S",
+        "data_inicio": "10/09/2026"
+    },
+    "treinos": {
+        "Treino A": {
+            "foco": "Força & Peitoral",
+            "exercicios": [
+                {
+                    "nome": "Supino Reto com Barra",
+                    "series": "4",
+                    "repeticoes": "10",
+                    "carga_intensidade": "60kg",
+                    "concluido": false,
+                    "observacoes": "Foco na contração máxima e cadência"
+                },
+                {
+                    "nome": "Desenvolvimento Militar",
+                    "series": "3",
+                    "repeticoes": "12",
+                    "carga_intensidade": "35kg",
+                    "concluido": false,
+                    "observacoes": "Tronco firme e respiração controlada"
+                }
+            ]
+        },
+        "Treino B": {
+            "foco": "Costas & Resistência",
+            "exercicios": [
+                {
+                    "nome": "Levantamento Terra",
+                    "series": "3",
+                    "repeticoes": "5",
+                    "carga_intensidade": "100kg",
+                    "concluido": false,
+                    "observacoes": "Progressão segura de carga"
+                },
+                {
+                    "nome": "Puxada Frontal",
+                    "series": "4",
+                    "repeticoes": "10",
+                    "carga_intensidade": "55kg",
+                    "concluido": false,
+                    "observacoes": "Esmagar as dorsais na puxada"
+                }
+            ]
+        },
+        "Treino C": {
+            "foco": "Pernas & Agilidade",
+            "exercicios": [
+                {
+                    "nome": "Agachamento Livre",
+                    "series": "4",
+                    "repeticoes": "8",
+                    "carga_intensidade": "80kg",
+                    "concluido": false,
+                    "observacoes": "Manter postura ereta e core ativado"
+                }
+            ]
+        }
+    }
+}
