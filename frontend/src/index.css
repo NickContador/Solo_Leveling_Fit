@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-size: clamp(14px, 0.875rem + 0.25vw, 16px);
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #0b0f19;
+    color: #f8fafc;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    touch-action: manipulation;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.font-orbitron {
+  font-family: 'Orbitron', sans-serif;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.2); }
+  50% { box-shadow: 0 0 30px rgba(245, 158, 11, 0.5); }
+}
+
+.glow-amber {
+  animation: pulseGlow 3s infinite;
+}
+
+@keyframes levelUpShockwave {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes levelUpCrestPop {
+  0% {
+    transform: scale(0.6) rotate(-8deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes levelUpRaySpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-levelup-shockwave {
+  animation: levelUpShockwave 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-levelup-shockwave-delayed {
+  animation: levelUpShockwave 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.55s infinite;
+}
+
+.animate-levelup-crest {
+  animation: levelUpCrestPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-levelup-rays {
+  animation: levelUpRaySpin 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-levelup-shockwave,
+  .animate-levelup-shockwave-delayed,
+  .animate-levelup-crest,
+  .animate-levelup-rays,
+  .glow-amber {
+    animation: none !important;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f59e0b;
+}

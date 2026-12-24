@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "JogadorProfile": {
+      "title": "JogadorProfile",
+      "description": "Estado completo de treino, atributos RPG, shadow extraction e histórico de progressão do Caçador no Solo Legends.",
+      "type": "object",
+      "properties": {
+        "modoApp": {
+          "type": "string",
+          "enum": ["classico", "hunter"],
+          "maxLength": 16
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "dadosGerais": {
+          "type": "object"
+        },
+        "nivel": {
+          "type": "integer"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "forca": {
+          "type": "number"
+        },
+        "resistencia": {
+          "type": "number"
+        },
+        "velocidade": {
+          "type": "number"
+        },
+        "disciplina": {
+          "type": "number"
+        },
+        "vitalidade": {
+          "type": "number"
+        },
+        "hacking": {
+          "type": "number"
+        },
+        "totalTreinos": {
+          "type": "integer"
+        },
+        "categoriasTreino": {
+          "type": "array"
+        },
+        "exerciciosImportados": {
+          "type": "array"
+        },
+        "treinoAtivoId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "ultimaSincronizacao": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "temAtualizacaoPendente": {
+          "type": "boolean"
+        },
+        "subiuDeNivel": {
+          "type": "boolean"
+        },
+        "urlFichaAcademia": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "ultimoTextoFicha": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "desafiosResolvidos": {
+          "type": "array"
+        },
+        "historicoProgresso": {
+          "type": "array"
+        },
+        "sessaoAtiva": {
+          "type": "object"
+        },
+        "sessoesHistorico": {
+          "type": "array"
+        },
+        "rotinas": {
+          "type": "array"
+        },
+        "catalogoExercicios": {
+          "type": "array"
+        },
+        "medidasCorporais": {
+          "type": "array"
+        },
+        "recordesPessoais": {
+          "type": "object"
+        },
+        "restTimer": {
+          "type": "object"
+        },
+        "dueloAtivo": {
+          "type": "object"
+        },
+        "duelosHistorico": {
+          "type": "array"
+        },
+        "cristaisSombra": {
+          "type": "integer"
+        },
+        "pvpDuelosHistorico": {
+          "type": "array"
+        },
+        "shadowQuestsPendentes": {
+          "type": "array"
+        },
+        "shadowSoldiers": {
+          "type": "array"
+        },
+        "extractionPoints": {
+          "type": "integer"
+        },
+        "ultimoRollShadowExtraction": {
+          "type": "object"
+        },
+        "sessoesRoladasShadowIds": {
+          "type": "array"
+        },
+        "rankBadgeConfig": {
+          "type": "object"
+        },
+        "somMutado": {
+          "type": "boolean"
+        },
+        "revisao": {
+          "type": "integer"
+        },
+        "ultimaAtualizacaoServidor": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "modoApp",
+        "nome",
+        "nivel",
+        "xp",
+        "forca",
+        "resistencia",
+        "velocidade",
+        "disciplina",
+        "vitalidade",
+        "hacking",
+        "totalTreinos",
+        "sessoesHistorico",
+        "medidasCorporais",
+        "revisao",
+        "ultimaAtualizacaoServidor"
+      ]
+    }
+  },
+  "firestore": {
+    "/usuarios/{userId}": {
+      "schema": {
+        "$ref": "#/entities/JogadorProfile"
+      },
+      "description": "Documento privado do perfil e progresso de treino do caçador autenticado."
+    }
+  }
+}

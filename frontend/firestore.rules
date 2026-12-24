@@ -2,34 +2,157 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return signedIn() && request.auth.uid == userId;
+    function isDono(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
     }
 
-    // Perfil/progresso do usuário: somente o próprio dono lê/escreve.
+    function camposJogadorPermitidos() {
+      return [
+        "modoApp",
+        "nome",
+        "dadosGerais",
+        "nivel",
+        "xp",
+        "forca",
+        "resistencia",
+        "velocidade",
+        "disciplina",
+        "vitalidade",
+        "hacking",
+        "totalTreinos",
+        "categoriasTreino",
+        "exerciciosImportados",
+        "treinoAtivoId",
+        "ultimaSincronizacao",
+        "temAtualizacaoPendente",
+        "subiuDeNivel",
+        "urlFichaAcademia",
+        "ultimoTextoFicha",
+        "desafiosResolvidos",
+        "historicoProgresso",
+        "sessaoAtiva",
+        "sessoesHistorico",
+        "rotinas",
+        "catalogoExercicios",
+        "medidasCorporais",
+        "recordesPessoais",
+        "restTimer",
+        "dueloAtivo",
+        "duelosHistorico",
+        "cristaisSombra",
+        "pvpDuelosHistorico",
+        "shadowQuestsPendentes",
+        "shadowSoldiers",
+        "extractionPoints",
+        "ultimoRollShadowExtraction",
+        "sessoesRoladasShadowIds",
+        "rankBadgeConfig",
+        "somMutado",
+        "revisao",
+        "ultimaAtualizacaoServidor"
+      ];
+    }
+
+    function isValidJogador(d) {
+      return d.keys().hasAll([
+          "modoApp",
+          "nome",
+          "nivel",
+          "xp",
+          "forca",
+          "resistencia",
+          "velocidade",
+          "disciplina",
+          "vitalidade",
+          "hacking",
+          "totalTreinos",
+          "sessoesHistorico",
+          "medidasCorporais",
+          "revisao",
+          "ultimaAtualizacaoServidor"
+        ])
+        && d.keys().hasOnly(camposJogadorPermitidos())
+        && d.modoApp in ["classico", "hunter"]
+        && d.nome is string && d.nome.size() >= 1 && d.nome.size() <= 120
+        && d.nivel is int && d.nivel >= 1 && d.nivel <= 10000
+        && d.xp is number && d.xp >= 0 && d.xp <= 100000000
+        && d.forca is number && d.forca >= 0 && d.forca <= 100000
+        && d.resistencia is number && d.resistencia >= 0 && d.resistencia <= 100000
+        && d.velocidade is number && d.velocidade >= 0 && d.velocidade <= 100000
+        && d.disciplina is number && d.disciplina >= 0 && d.disciplina <= 100000
+        && d.vitalidade is number && d.vitalidade >= 0 && d.vitalidade <= 100000
+        && d.hacking is number && d.hacking >= 0 && d.hacking <= 100000
+        && d.totalTreinos is int && d.totalTreinos >= 0 && d.totalTreinos <= 1000000
+        && d.sessoesHistorico is list && d.sessoesHistorico.size() <= 500
+        && d.medidasCorporais is list && d.medidasCorporais.size() <= 500
+        && d.revisao is int && d.revisao >= 1
+        && d.ultimaAtualizacaoServidor == request.time
+        && (!("dadosGerais" in d) || d.dadosGerais is map)
+        && (!("categoriasTreino" in d) || (d.categoriasTreino is list && d.categoriasTreino.size() <= 50))
+        && (!("exerciciosImportados" in d) || (d.exerciciosImportados is list && d.exerciciosImportados.size() <= 500))
+        && (!("treinoAtivoId" in d) || (d.treinoAtivoId is string && d.treinoAtivoId.size() <= 128))
+        && (!("ultimaSincronizacao" in d) || d.ultimaSincronizacao == null || (d.ultimaSincronizacao is string && d.ultimaSincronizacao.size() <= 64))
+        && (!("temAtualizacaoPendente" in d) || d.temAtualizacaoPendente is bool)
+        && (!("subiuDeNivel" in d) || d.subiuDeNivel is bool)
+        && (!("urlFichaAcademia" in d) || (d.urlFichaAcademia is string && d.urlFichaAcademia.size() <= 2048))
+        && (!("ultimoTextoFicha" in d) || (d.ultimoTextoFicha is string && d.ultimoTextoFicha.size() <= 20000))
+        && (!("desafiosResolvidos" in d) || (d.desafiosResolvidos is list && d.desafiosResolvidos.size() <= 200))
+        && (!("historicoProgresso" in d) || (d.historicoProgresso is list && d.historicoProgresso.size() <= 400))
+        && (!("sessaoAtiva" in d) || d.sessaoAtiva == null || d.sessaoAtiva is map)
+        && (!("rotinas" in d) || (d.rotinas is list && d.rotinas.size() <= 100))
+        && (!("catalogoExercicios" in d) || (d.catalogoExercicios is list && d.catalogoExercicios.size() <= 500))
+        && (!("recordesPessoais" in d) || d.recordesPessoais is map)
+        && (!("restTimer" in d) || d.restTimer is map)
+        && (!("dueloAtivo" in d) || d.dueloAtivo == null || d.dueloAtivo is map)
+        && (!("duelosHistorico" in d) || (d.duelosHistorico is list && d.duelosHistorico.size() <= 200))
+        && (!("cristaisSombra" in d) || (d.cristaisSombra is int && d.cristaisSombra >= 0 && d.cristaisSombra <= 10000000))
+        && (!("pvpDuelosHistorico" in d) || (d.pvpDuelosHistorico is list && d.pvpDuelosHistorico.size() <= 200))
+        && (!("shadowQuestsPendentes" in d) || (d.shadowQuestsPendentes is list && d.shadowQuestsPendentes.size() <= 50))
+        && (!("shadowSoldiers" in d) || (d.shadowSoldiers is list && d.shadowSoldiers.size() <= 500))
+        && (!("extractionPoints" in d) || (d.extractionPoints is int && d.extractionPoints >= 0 && d.extractionPoints <= 1000000))
+        && (!("ultimoRollShadowExtraction" in d) || d.ultimoRollShadowExtraction == null || d.ultimoRollShadowExtraction is map)
+        && (!("sessoesRoladasShadowIds" in d) || (d.sessoesRoladasShadowIds is list && d.sessoesRoladasShadowIds.size() <= 1000))
+        && (!("rankBadgeConfig" in d) || d.rankBadgeConfig is map)
+        && (!("somMutado" in d) || d.somMutado is bool);
+    }
+
     match /usuarios/{userId} {
-      allow read: if isOwner(userId);
-      allow create: if isOwner(userId)
-        && request.resource.data.keys().hasOnly(['perfil', 'progresso', 'atualizadoEm', 'schemaVersion'])
-        && request.resource.data.schemaVersion is int;
-      allow update: if isOwner(userId)
-        && request.resource.data.keys().hasOnly(['perfil', 'progresso', 'atualizadoEm', 'schemaVersion'])
-        && request.resource.data.schemaVersion is int;
-      allow delete: if isOwner(userId);
+      allow get: if isValidId(userId) && isDono(userId);
+      allow list: if false;
 
-      // Subcoleções (ex.: historico, treinos) também isoladas por dono.
-      match /{document=**} {
-        allow read, write: if isOwner(userId);
-      }
-    }
+      allow create: if isValidId(userId)
+        && isDono(userId)
+        && isValidJogador(incoming());
 
-    // Bloqueia tudo que não foi explicitamente liberado.
-    match /{document=**} {
-      allow read, write: if false;
+      allow update: if isValidId(userId)
+        && isDono(userId)
+        && isValidJogador(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(camposJogadorPermitidos())
+        && (!("revisao" in existing()) || incoming().revisao >= existing().revisao);
+
+      allow delete: if false;
     }
   }
 }

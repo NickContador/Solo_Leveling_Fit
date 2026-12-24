@@ -1,64 +1,229 @@
-import { useEffect, useRef, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
-import { formatClock } from '../fitness/history';
-import { notifyRestDone } from '../fitness/sound';
+import React from 'react';
+import { useJogador } from '../context/JogadorContext';
+import {
+  Clock,
+  Play,
+  Pause,
+  Plus,
+  Minus,
+  X,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 
-interface RestTimerProps {
-  endsAt: number;
-  duration: number;
-  soundEnabled: boolean;
-  onAdjust: (deltaSec: number) => void;
-  onDismiss: () => void;
-}
+export const RestTimer: React.FC = () => {
+  const {
+    restTimer,
+    pausarRestTimer,
+    retomarRestTimer,
+    ajustarTempoRestTimer,
+    pararRestTimer,
+    iniciarRestTimer,
+    toggleMinimizarRestTimer,
+    audioManager,
+  } = useJogador();
 
-export function RestTimer({ endsAt, duration, soundEnabled, onAdjust, onDismiss }: RestTimerProps) {
-  const [now, setNow] = useState(() => Date.now());
-  const firedRef = useRef(false);
+  if (!restTimer.ativo && restTimer.segundosRestantes <= 0) {
+    return null;
+  }
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(id);
-  }, []);
+  const formatarTempo = (segundos: number) => {
+    const mins = Math.floor(segundos / 60);
+    const segs = segundos % 60;
+    return `${mins}:${segs < 10 ? '0' : ''}${segs}`;
+  };
 
-  const remaining = Math.max(0, Math.ceil((endsAt - now) / 1000));
-  const finished = remaining <= 0;
+  const progresso = restTimer.segundosTotais > 0
+    ? ((restTimer.segundosTotais - restTimer.segundosRestantes) / restTimer.segundosTotais) * 100
+    : 0;
 
-  useEffect(() => {
-    if (finished && !firedRef.current) {
-      firedRef.current = true;
-      notifyRestDone(soundEnabled);
-    }
-    if (!finished) firedRef.current = false;
-  }, [finished, soundEnabled]);
+  const presets = [30, 60, 90, 120, 180];
 
-  const progress = Math.min(100, Math.max(0, (remaining / Math.max(1, duration)) * 100));
-
-  return (
-    <div className={`rest-timer ${finished ? 'finished' : ''}`} role="timer" aria-live="polite" aria-label="Temporizador de descanso">
-      <div className="rest-top">
-        <div>
-          <span className="rest-label">{finished ? 'DESCANSO CONCLUÍDO' : 'DESCANSO'}</span>
-          <div className="rest-clock">{finished ? '00:00' : formatClock(remaining)}</div>
+  // Minimized floating bubble
+  if (restTimer.minimizado) {
+    return (
+      <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:bottom-6 sm:right-6 z-50 max-w-[calc(100vw-24px)] flex items-center gap-2 sm:gap-3 bg-slate-900/95 border-2 border-emerald-500 shadow-2xl backdrop-blur-md px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full animate-pulse-gentle">
+        <div
+          role="timer"
+          aria-live="polite"
+          aria-atomic="true"
+          className="flex items-center gap-2"
+        >
+          <Clock className="w-5 h-5 text-emerald-400 animate-spin-slow" />
+          <span className="font-mono text-lg font-bold text-emerald-400">
+            {formatarTempo(restTimer.segundosRestantes)}
+          </span>
         </div>
-        <div className="rest-actions">
-          {!finished && (
-            <>
-              <button type="button" className="rest-btn" onClick={() => onAdjust(-15)} aria-label="Diminuir 15 segundos">
-                <Minus size={13} /> 15s
-              </button>
-              <button type="button" className="rest-btn" onClick={() => onAdjust(15)} aria-label="Aumentar 15 segundos">
-                <Plus size={13} /> 15s
-              </button>
-            </>
-          )}
-          <button type="button" className="rest-btn rest-skip" onClick={onDismiss}>
-            {finished ? 'Fechar' : 'Pular'}
+
+        <button
+          onClick={restTimer.pausado ? retomarRestTimer : pausarRestTimer}
+          className="p-1.5 hover:bg-slate-800 rounded-full text-slate-300 hover:text-white transition-colors"
+          title={restTimer.pausado ? 'Retomar' : 'Pausar'}
+          aria-label={restTimer.pausado ? 'Retomar cronômetro' : 'Pausar cronômetro'}
+        >
+          {restTimer.pausado ? <Play className="w-4 h-4 text-emerald-400" /> : <Pause className="w-4 h-4 text-amber-400" />}
+        </button>
+
+        <button
+          onClick={() => ajustarTempoRestTimer(15)}
+          className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-full font-medium"
+          title="+15 segundos"
+        >
+          +15s
+        </button>
+
+        <button
+          onClick={toggleMinimizarRestTimer}
+          className="p-1.5 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors"
+          title="Expandir"
+        >
+          <Maximize2 className="w-4 h-4" />
+        </button>
+
+        <button
+          onClick={pararRestTimer}
+          className="p-1.5 hover:bg-red-500/20 rounded-full text-red-400 hover:text-red-300 transition-colors"
+          title="Fechar"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+    );
+  }
+
+  // Expanded floating modal
+  return (
+    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:w-80 max-w-[calc(100vw-24px)] bg-slate-950/95 border border-slate-800 rounded-2xl shadow-2xl backdrop-blur-xl p-4 sm:p-5 overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-bottom-5">
+      {/* Background Accent glow */}
+      <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl pointer-events-none opacity-20 bg-amber-500" />
+
+      {/* Top Header */}
+      <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
+        <div className="flex items-center gap-2">
+          <Clock className="w-4 h-4 text-amber-400" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            {restTimer.exercicioNome ? `Descanso: ${restTimer.exercicioNome}` : 'Cronômetro de Descanso'}
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={toggleMinimizarRestTimer}
+            className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+            title="Minimizar"
+          >
+            <Minimize2 className="w-4 h-4" />
+          </button>
+          <button
+            onClick={pararRestTimer}
+            className="p-1 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+            title="Fechar"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>
-      <div className="rest-bar" aria-hidden="true">
-        <i style={{ width: `${progress}%` }} />
+
+      {/* Center Countdown & Progress */}
+      <div className="py-5 text-center">
+        <div
+          role="timer"
+          aria-live="polite"
+          aria-atomic="true"
+          className="font-mono text-4xl sm:text-5xl font-black text-white tracking-wider flex items-center justify-center gap-1"
+        >
+          <span className={restTimer.segundosRestantes <= 5 ? 'text-rose-500 animate-bounce' : 'text-amber-400'}>
+            {formatarTempo(restTimer.segundosRestantes)}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={audioManager.toggleMute}
+          aria-pressed={audioManager.isMuted}
+          aria-label={audioManager.isMuted ? 'Ativar alertas sonoros do timer' : 'Silenciar alertas sonoros do timer'}
+          className="text-xs text-slate-400 hover:text-white mt-1 mx-auto flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+        >
+          {audioManager.isMuted ? (
+            <>
+              <VolumeX className="w-3.5 h-3.5 text-rose-400" />
+              <span className="text-rose-300">Áudio silenciado (toque para ativar)</span>
+            </>
+          ) : (
+            <>
+              <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Bips sonoros automáticos nos últimos 3s</span>
+            </>
+          )}
+        </button>
+
+        {/* Progress Bar */}
+        <div className="w-full bg-slate-800/80 h-2 rounded-full overflow-hidden mt-4 p-0.5 border border-slate-700/50">
+          <div
+            className="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-amber-600 to-amber-400"
+            style={{ width: `${Math.min(100, progresso)}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="flex items-center justify-center gap-2 mb-4">
+        <button
+          onClick={() => ajustarTempoRestTimer(-15)}
+          className="flex items-center gap-1 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors active:scale-95"
+        >
+          <Minus className="w-3.5 h-3.5" /> 15s
+        </button>
+
+        <button
+          onClick={restTimer.pausado ? retomarRestTimer : pausarRestTimer}
+          className={`flex items-center gap-2 px-5 py-2 rounded-xl font-bold text-sm shadow-lg transition-transform active:scale-95 ${
+            restTimer.pausado
+              ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20'
+              : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
+          }`}
+        >
+          {restTimer.pausado ? (
+            <>
+              <Play className="w-4 h-4 fill-current" /> Retomar
+            </>
+          ) : (
+            <>
+              <Pause className="w-4 h-4 fill-current" /> Pausar
+            </>
+          )}
+        </button>
+
+        <button
+          onClick={() => ajustarTempoRestTimer(15)}
+          className="flex items-center gap-1 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors active:scale-95"
+        >
+          <Plus className="w-3.5 h-3.5" /> 15s
+        </button>
+      </div>
+
+      {/* Quick Presets */}
+      <div>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block mb-1.5 text-center">
+          Ajustes Rápidos
+        </span>
+        <div className="grid grid-cols-5 gap-1.5">
+          {presets.map(sec => (
+            <button
+              key={sec}
+              onClick={() => iniciarRestTimer(sec, restTimer.exercicioNome)}
+              className={`py-1 rounded-lg text-xs font-mono font-medium border transition-colors ${
+                restTimer.segundosTotais === sec
+                  ? 'bg-amber-500/20 border-amber-500/60 text-amber-300'
+                  : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              {sec}s
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
-}
+};
